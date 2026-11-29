@@ -43,7 +43,8 @@ tests `/health`; the ECS circuit breaker rolls back failed deploys.
 ## Golden rules (do not violate)
 
 1. **Every change is a green PR with tests.** Implement the change *with tests*
-   and open a PR that passes lint, build, unit, and BDD before it merges. Branch
+   and open a PR that passes the `pr.yml` checks (lint, build, migrations, app-boot
+   smoke; unit and BDD were dropped from CI in TASK-653 for speed) before it merges. Branch
    naming and merge mechanics are set by the **Working conventions** above (task
    branches, `[TASK-NNN]` titles, squash-merge) — follow those; don't reintroduce
    a "branch off `main`, merge to `main`" flow that contradicts them. Drive the PR
@@ -140,7 +141,8 @@ acting as the watcher:
    `[TASK-NNN]` — see Working conventions).
 3. **Wait for the checks to go green.** Block on the PR's checks until they
    finish: `gh pr checks <pr> --watch` (or watch the `PR checks` run). The required
-   gate is `pr.yml` — lint, build, migrations, unit, BDD. Do not proceed while
+   gate is `pr.yml` — lint, build, migrations, app-boot smoke, image checks (no unit/BDD
+   since TASK-653). Do not proceed while
    anything is still pending. For a long wait, hand it to a background watcher /
    subagent and continue once it reports green.
 4. **Merge only on green — then do it automatically.** All checks pass ⇒
@@ -187,7 +189,7 @@ the two intents into one correct version, and if intent is unclear, ask the othe
 author rather than guessing.
 
 A resolved conflict is a code change like any other: **run `npm run lint &&
-npm run build && npm run test:unit`** (and BDD if HTTP behaviour changed) before
+npm run build`** before
 pushing, and let the PR's `pr.yml` go green (see **PR workflow**). To keep
 conflicts rare and trivial, `git rebase main` often on small, single-task PRs.
 

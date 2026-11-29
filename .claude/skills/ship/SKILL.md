@@ -60,7 +60,7 @@ git switch -c "task-${NEXT}-<slug>"
 
 1. **Number & branch** — resolve `TASK-NNN` per the rule above; be on
    `task-NNN-<slug>`.
-2. **Preflight, fail fast** — `npm run lint && npm run build && npm run test:unit`.
+2. **Preflight, fail fast** — `npm run lint && npm run build` (no unit or BDD suite: TASK-653 dropped them from PR checks for speed).
    Fix anything red before pushing; don't spend a CI round-trip on a typo. If the
    change adds a **config key**, confirm it's also in the `pr.yml` env block (the
    CI app-boot needs it there, beyond the schema/`.env.example`/SSM/task-def

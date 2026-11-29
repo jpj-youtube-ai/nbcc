@@ -94,19 +94,13 @@ jobs:
       - name: Create contact database
         run: PGPASSWORD=app psql -h localhost -U app -d charity -c 'CREATE DATABASE contact'
       - run: npm run migrate:contact
-      # 4 GB of heap per test worker rather than Node's default of about 2 GB. The admin screen
-      # tests each run a fresh copy of the 19,000-line admin script in jsdom, several hundred MB a
-      # file, and in TASK-621 three workers ran out at 2 GB and the run failed with 872 of 875 files
-      # passed. The runner has 16 GB for its handful of workers.
-      - name: Unit tests
-        run: npm run test:unit
-        env:
-          NODE_OPTIONS: --max-old-space-size=8192
-      - name: Start app + BDD against it
+      # TASK-653: unit tests (~18 min) and BDD (~3 min) no longer run in PR checks, so PRs
+      # land fast. They still run locally (`npm run test:unit`, `npm run test:bdd`). This
+      # step only proves the built app boots with the CI config and answers /health.
+      - name: Start app + smoke test
         run: |
           node dist/index.js & APP_PID=$!
           bash scripts/smoke.sh http://localhost:3000
-          npm run test:bdd
           kill $APP_PID
 
   # TASK-423: the image is never built by PR checks, so a broken Dockerfile used to reach

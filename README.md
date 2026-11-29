@@ -6618,9 +6618,11 @@ runs the app. It never touches the service; on a first apply it does nothing
 
 ## Deploy flow
 
-1. **Open a PR** -> `pr.yml` runs lint, build, migrations, **unit + BDD**.
-   This is the functional gate — there is no staging environment to catch
-   anything after merge (removed in TASK-312).
+1. **Open a PR** -> `pr.yml` runs lint, build, migrations, an app-boot smoke
+   test of `/health`, and the Docker image checks. Since TASK-653 it does
+   **not** run the unit or BDD suites (they took ~21 of ~23 minutes); run them
+   locally when you want them (`npm run test:unit`, `npm run test:bdd`). There
+   is no staging environment to catch anything after merge (removed in TASK-312).
 2. **Merge to main** -> `deploy-prod.yml`:
    builds + pushes the image (tagged by commit SHA, to the shared ECR repo, with
    Docker layer caching via `buildx` + the GitHub Actions cache so unchanged
@@ -6632,8 +6634,7 @@ runs the app. It never touches the service; on a first apply it does nothing
    Terraform providers are cached (`TF_PLUGIN_CACHE_DIR` + `actions/cache`) so
    `terraform init` doesn't re-download them each run.
    No BDD runs against production — the suite POSTs real data (signups,
-   donations); `pr.yml` already runs it in full against a local app + DB +
-   Stripe stub.
+   donations). Run it locally against a local app + DB if you need it.
 3. **Rollback / redeploy** -> run `deploy-prod.yml` manually
    (**Actions -> Deploy production -> Run workflow**) with an earlier commit
    SHA; the image is reused from ECR (or rebuilt from that commit if pruned).

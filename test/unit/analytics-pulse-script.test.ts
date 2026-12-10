@@ -256,6 +256,7 @@ describe("which pages carry it", () => {
     "newsletter.html",
     // Workshop drop-offs: the tablet page in the Elves' Workshop.
     "workshop.html",
+    "feedback.html",
   ];
   const TAG = '<script defer src="/assets/js/pulse.js"></script>';
 

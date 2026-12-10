@@ -1,0 +1,104 @@
+/* The 2026 feedback survey: /feedback. Its own stylesheet on top of styles.css. Phone first: one calm
+   column, big answers that are easy to tap, a part counter that stays at the top, and the thank you
+   screen. Site tokens only (cream page, white cards, Playfair headings in maroon, Poppins body, gold
+   only for thin rules). Nothing scrolls inside a box: long answers wrap and the page grows. */
+
+.fb-narrow{max-width:720px;margin-inline:auto}
+.fb-top .lede{max-width:62ch;margin-inline:auto}
+.fb-story-line{margin-top:14px;color:var(--slate)}
+
+/* The site gives every form a card of its own; here each part is its own card instead. */
+#fbForm{background:none;border:0;padding:0;box-shadow:none;border-radius:0}
+
+/* Part counter: sits just under the fixed banner */
+.fb-progress{position:sticky;top:var(--nav-h);z-index:20;display:flex;flex-direction:column;gap:6px;background:var(--cream);padding:12px 2px 10px;margin-bottom:14px;border-bottom:1px solid var(--gold-ink)}
+.fb-progress[hidden]{display:none}
+.fb-progress-text{font-weight:600;font-size:.95rem;color:var(--maroon)}
+.fb-progress-track{display:block;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.fb-progress-fill{display:block;height:100%;width:0;background:var(--maroon);border-radius:999px;transition:width .3s ease}
+@media (prefers-reduced-motion:reduce){.fb-progress-fill{transition:none}}
+
+/* Sections and questions */
+.fb-section{padding:clamp(20px,4vw,34px);margin-bottom:18px;overflow-wrap:anywhere}
+.fb-section[hidden]{display:none}
+.fb-section h2{font-family:var(--font-head);color:var(--maroon);font-size:clamp(1.45rem,1.2rem + 1vw,1.9rem);line-height:1.2;margin:0 0 8px}
+.fb-section h2:focus{outline:none}
+/* A heading jumped to (Skip this part) lands below the fixed banner and the part counter. */
+.fb-section h2{scroll-margin-top:calc(var(--nav-h) + 80px)}
+.fb-intro{color:var(--slate);margin:0 0 18px}
+.fb-skip-line{font-size:.95rem;color:var(--slate-soft);margin:0 0 18px}
+.fb-skip{font:inherit;font-weight:600;color:var(--maroon);background:none;border:0;padding:8px 4px;min-height:44px;text-decoration:underline;cursor:pointer}
+.fb-q{padding:18px 0;border-top:1px solid var(--line)}
+.fb-q:first-of-type{border-top:0;padding-top:4px}
+.fb-q[hidden],.fb-more[hidden],.fb-contact[hidden],.fb-under16[hidden],.fb-finish[hidden]{display:none}
+.fb-set{border:0;margin:0;padding:0;min-width:0}
+.fb-label{display:block;font-family:var(--font-body);font-weight:600;font-size:1.06rem;color:var(--slate);line-height:1.45;margin:0 0 6px;padding:0}
+.fb-hint{color:var(--slate-soft);font-size:.95rem;margin:0 0 10px}
+.fb-note{color:var(--slate-soft);font-size:.95rem;margin:10px 0 0}
+.fb-req{font-weight:600;color:var(--crimson);font-size:.9rem}
+.fb-req-word{font-weight:600;color:var(--crimson)}
+.fb-opt{font-weight:400;color:var(--slate-soft);font-size:.92rem}
+.fb-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.fb-more{margin-top:14px}
+
+.fb-section input[type=text],.fb-section input[type=email],.fb-section input[type=tel],.fb-section textarea{width:100%;font:inherit;font-size:1.05rem;color:var(--slate);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;min-height:52px}
+.fb-section textarea{resize:vertical;min-height:96px;line-height:1.5}
+.fb-section input:focus-visible,.fb-section textarea:focus-visible{outline:3px solid var(--crimson);outline-offset:1px;border-color:var(--maroon)}
+
+/* Tappable answers */
+.fb-choices{display:grid;gap:8px}
+.fb-inline{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.fb-choice{display:flex;gap:12px;align-items:flex-start;min-height:52px;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:400;color:var(--slate);cursor:pointer;line-height:1.4}
+.fb-choice input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--maroon)}
+.fb-choice:has(input:checked){border-color:var(--maroon);background:var(--tan-soft)}
+.fb-choice:has(input:focus-visible){outline:3px solid var(--crimson);outline-offset:2px}
+.fb-choice.is-off{opacity:.55;cursor:not-allowed}
+
+/* Rate each one */
+.fb-row{border:0;margin:12px 0 0;padding:12px 0 0;border-top:1px dashed var(--line);min-width:0}
+.fb-row:first-of-type{border-top:0}
+.fb-row legend{font-weight:600;font-size:1rem;color:var(--slate);margin-bottom:8px;padding:0}
+
+/* 1 to 5 */
+.fb-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.fb-scale-pt{position:relative;display:block;cursor:pointer}
+.fb-scale-pt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.fb-scale-n{display:flex;align-items:center;justify-content:center;min-height:56px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:600;font-size:1.2rem;color:var(--slate)}
+.fb-scale-pt input:checked + .fb-scale-n{background:var(--maroon);border-color:var(--maroon);color:var(--cream)}
+.fb-scale-pt input:focus-visible + .fb-scale-n{outline:3px solid var(--crimson);outline-offset:2px}
+.fb-scale-ends{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;color:var(--slate-soft);margin-top:6px}
+.fb-na{margin-top:10px}
+
+/* Three words */
+.fb-three{display:grid;gap:8px}
+@media (min-width:560px){.fb-three{grid-template-columns:repeat(3,1fr)}}
+
+/* Newsletter tick */
+.fb-tick{display:flex;gap:12px;align-items:flex-start;background:var(--holly-soft);border-radius:12px;padding:14px 16px;font-weight:600;cursor:pointer;min-height:52px}
+.fb-tick input{width:24px;height:24px;margin:1px 0 0;flex:none;accent-color:var(--holly)}
+
+/* Under 16 */
+.fb-under16{background:var(--tint);border-radius:12px;padding:16px 18px;margin-top:6px;line-height:1.6}
+.fb-under16 p{margin:0}
+
+/* Errors beside the answer they belong to */
+.fb-error{display:block;color:var(--maroon);font-weight:600;font-size:.95rem;margin-top:8px}
+.fb-error[hidden]{display:none}
+.fb-field.invalid .fb-choice,.fb-field.invalid input[type=text],.fb-field.invalid input[type=email]{border-color:var(--maroon)}
+
+/* Sending */
+.fb-finish{padding:4px 0 10px}
+.fb-send{--bg:var(--maroon);width:100%;justify-content:center;font-size:1.15rem;padding:18px;margin-top:8px}
+.fb-send:hover{--bg:var(--crimson)}
+.fb-send[disabled]{opacity:.7;cursor:progress}
+#fbStatus{display:block}
+#fbStatus:empty{margin:0;padding:0;border:0}
+
+/* Thank you and closed */
+/* With the intro gone, the thank you (or closed) card would start under the fixed banner. */
+.fb-top[hidden] + .section{padding-top:calc(var(--nav-h) + 32px)}
+.fb-thanks p,.fb-closed p{line-height:1.7;color:var(--slate)}
+.fb-thanks h2:focus{outline:none}
+.fb-story-box{padding:clamp(20px,4vw,30px);background:var(--tan-soft);border-color:var(--tan-light);border-top:3px solid var(--crimson)}
+.fb-story-box h2{font-family:var(--font-head);color:var(--crimson);font-size:clamp(1.3rem,1.15rem + .7vw,1.6rem);margin:0 0 8px}
+.fb-story-box p{margin:0;line-height:1.7}

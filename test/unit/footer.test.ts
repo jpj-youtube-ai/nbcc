@@ -27,6 +27,7 @@ const PAGES = [
   "newsletter.html",
   // Workshop drop-offs: the tablet page in the Elves' Workshop.
   "workshop.html",
+  "feedback.html",
   "gift-aid.html",
   "thank-you.html",
   "ball.html",

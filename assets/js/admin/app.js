@@ -12063,8 +12063,9 @@
     fundraise: "Signed up while fundraising",
     elf: "Signed up through Elf Detective School",
     workshop: "Signed up at the Elves' Workshop",
+    feedback: "Signed up through the feedback survey",
   };
-  function nlSelfSignup(m) { return m.consentSource === "footer" || m.consentSource === "fundraise" || m.consentSource === "elf" || m.consentSource === "workshop"; }
+  function nlSelfSignup(m) { return m.consentSource === "footer" || m.consentSource === "fundraise" || m.consentSource === "elf" || m.consentSource === "workshop" || m.consentSource === "feedback"; }
   function nlHowJoined(m) { return NL_HOW_JOINED[m.consentSource] || "Joined another way"; }
   function nlAddedBy(m) { return m.addedBy ? m.addedBy : nlSelfSignup(m) ? "themselves" : ""; }
 

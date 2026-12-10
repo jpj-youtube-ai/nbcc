@@ -41,8 +41,9 @@ export const WELCOME_SUBJECT = "Thanks for signing up — welcome to NBCC";
 // Elf Detective School: a grown up who ticks the box when enrolling already gets the school's own
 // welcome email, so one email is kinder than two: no newsletter welcome for "elf". Nor for "workshop":
 // the drop-off thank you (src/drop-offs/emails.ts) already says they are on the mailing list.
-export function shouldSendWelcome(source: "footer" | "import" | "admin" | "fundraise" | "elf" | "workshop"): boolean {
-  return source === "footer" || source === "fundraise";
+// The feedback survey's tick box (src/routes/feedback.ts) is a plain self signup, so it is welcomed.
+export function shouldSendWelcome(source: "footer" | "import" | "admin" | "fundraise" | "elf" | "workshop" | "feedback"): boolean {
+  return source === "footer" || source === "fundraise" || source === "feedback";
 }
 
 export function welcomeDoc(): NewsletterDoc {

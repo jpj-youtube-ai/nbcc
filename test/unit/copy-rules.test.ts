@@ -53,6 +53,7 @@ const PAGES = [
   "newsletter.html",
   // Workshop drop-offs: the tablet page in the Elves' Workshop.
   "workshop.html",
+  "feedback.html",
 ].filter((f) => existsSync(resolve(ROOT, f)));
 
 const VISIBLE_ATTRS = ["alt", "title", "aria-label", "placeholder"];

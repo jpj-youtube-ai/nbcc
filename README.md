@@ -58,6 +58,7 @@ Each page is served at a clean, canonical URL (no `.html`):
 | `/privacy` | `privacy.html` |
 | `/newsletter` | `newsletter.html` (joining the mailing list) |
 | `/workshop` | `workshop.html` (the workshop tablet: drop-offs; unlisted, noindex) |
+| `/feedback` | `feedback.html` (the 2026 feedback survey; unlisted, noindex, closes 5 Feb 2027) |
 | `/my-story` | `my-story.html` |
 
 `/donate/thank-you` is the post-payment confirmation page Stripe returns the
@@ -1687,6 +1688,41 @@ Tests: `test/unit/workshop-dropoffs-db.test.ts`, `workshop-thanks-email.test.ts`
 `workshop-route.test.ts`, `workshop-page.test.ts`, `admin-drop-offs.test.ts`,
 `admin-drop-offs-js.test.ts`, the Thank you screen's own test, and `features/workshop.feature` and
 `features/admin-drop-offs.feature`. The privacy notice says what drop-off details are used for.
+
+### The 2026 feedback survey (`/feedback`)
+
+Design: `docs/superpowers/specs/2026-12-10-feedback-survey-design.md`. One page where volunteers,
+referrers, drop off points, donors, businesses, fundraisers, event guests and people we supported tell
+us how this Christmas went. They say who they are first (only that, 16 or over, and anonymous or not
+are required), and only the sections that apply appear: one per role ticked, the Elves' Workshop
+visit section after a yes, and the ideas for 2027 drawn from every role ticked (pick up to three).
+A part counter sits under the banner. Answers are kept in the browser (`localStorage`, every access
+in try/catch) and cleared once sent. Only questions on show are sent. The wording is Jaimie's brief.
+
+- **The page:** `feedback.html` at the clean URL `/feedback` (`_redirects`, `Dockerfile`), the site's
+  own banner and footer, `noindex`, not in the menu or site map (listed in the admin's private pages,
+  `src/site/pages.ts`). The questions and the rules for who sees what live in `assets/js/feedback.js`
+  (`SECTIONS`, `IDEAS` with stable ids); stylesheet `assets/css/feedback.css`. `?src=` records where
+  they came from (hall, invite, social, website or newsletter; anything else is dropped).
+- **Anonymity:** choosing to stay anonymous sends no contact details from the page, and the server
+  (`cleanResponse` in `src/feedback/survey.ts`) drops them and any invitation code anyway. The table
+  `feedback_responses` (migration `1791200000510_feedback-survey.js`, `src/db/feedback.ts`) keeps
+  only the UK date (`answered_on`), never a time, an IP address or a device, and a CHECK refuses an
+  anonymous row with any contact detail. The request's address is used only for the in-memory rate
+  limit and never stored.
+- **`POST /api/feedback`** (`src/routes/feedback.ts`): honeypot `website` (200, nothing saved), 30 an
+  hour per address, no CAPTCHA, 400 `{ error, field }` for a missing required answer, 410 after the
+  close. A ticked "Sign me up to the NBCC newsletter" goes to `subscribeSelf(..., "feedback")` (new
+  `consent_source` `feedback`, with the usual welcome email), never linked to the response.
+  **`GET /api/feedback/status`** gives `{ open }`; after 11:59pm on Friday 5th February 2027 (`CLOSES_AT`)
+  the page shows the closed message instead of the form.
+- **Still to build:** the admin Feedback area (invitations, reminders, responses, summary, CSV,
+  follow ups, newsletter sign ups) and the A4 QR poster. The table already holds `may_quote`,
+  `quotable`, `here_all_year_follow_up`, `follow_up_status`, `follow_up_notes` and `invitation_id`
+  for them.
+
+Tests: `test/unit/feedback-page.test.ts`, `feedback-survey.test.ts`, `feedback-route.test.ts`, and
+`features/feedback.feature`.
 
 ### Checkout contract (REQ-028)
 

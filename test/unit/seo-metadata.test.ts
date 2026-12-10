@@ -24,6 +24,7 @@ const PAGES = [
   // Joining the mailing list.
   { file: "newsletter.html", label: "Join our mailing list", url: `${BASE}/newsletter` },
   { file: "workshop.html", label: "Thank you for bringing something in", url: `${BASE}/workshop` },
+  { file: "feedback.html", label: "Help us shape our tenth year", url: `${BASE}/feedback` },
 ] as const;
 
 function read(file: string): string {

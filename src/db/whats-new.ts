@@ -66,7 +66,7 @@ const LATEST: Record<Exclude<Area, "events" | "analytics" | "qr" | "red-bag" | "
   newsletter: {
     db: "main",
     sql: `SELECT max(consented_at) AS at FROM list_subscribers
-           WHERE consent_source IN ('footer', 'fundraise', 'workshop') AND unsubscribed_at IS NULL AND consented_at > $1`,
+           WHERE consent_source IN ('footer', 'fundraise', 'workshop', 'feedback') AND unsubscribed_at IS NULL AND consented_at > $1`,
   },
   // TASK-493: a new sign up at /fundraise, when it was made.
   fundraising: { db: "main", sql: "SELECT max(created_at) AS at FROM fundraisers WHERE created_at > $1" },
@@ -147,7 +147,7 @@ const DETAILS: Record<keyof typeof LATEST, { db: "main" | "contact" | "stories";
   newsletter: {
     db: "main",
     sql: `SELECT consented_at AS at, count(*) OVER () AS total FROM list_subscribers
-           WHERE consent_source IN ('footer', 'fundraise', 'workshop') AND unsubscribed_at IS NULL
+           WHERE consent_source IN ('footer', 'fundraise', 'workshop', 'feedback') AND unsubscribed_at IS NULL
              AND consented_at > $1::timestamptz AND consented_at <= $2
            ORDER BY consented_at LIMIT $3`,
   },

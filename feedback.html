@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- SEO: the 2026 feedback survey. Reached from invitations, the hall poster and links; left out of the menu, the site map and search engines. -->
+    <title>Help us shape our tenth year | Night Before Christmas Campaign</title>
+    <meta name="description" content="Tell NBCC how this Christmas went for you, what worked, what could be better, and your ideas for our tenth year." />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://nbcc.scot/feedback" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Night Before Christmas Campaign" />
+    <meta property="og:title" content="Help us shape our tenth year | Night Before Christmas Campaign" />
+    <meta property="og:description" content="Tell NBCC how this Christmas went for you, what worked, what could be better, and your ideas for our tenth year." />
+    <meta property="og:url" content="https://nbcc.scot/feedback" />
+    <meta property="og:image" content="https://nbcc.scot/assets/img/og-image.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Help us shape our tenth year | Night Before Christmas Campaign" />
+    <meta name="twitter:description" content="Tell NBCC how this Christmas went for you, what worked, what could be better, and your ideas for our tenth year." />
+    <meta name="twitter:image" content="https://nbcc.scot/assets/img/og-image.png" />
+
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <!-- Its own small stylesheet and script, rather than growing the shared bundle. -->
+    <link rel="stylesheet" href="/assets/css/feedback.css" />
+    <link rel="preload" href="/assets/fonts/playfair-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
+    <script defer src="/assets/js/main.js"></script>
+    <script defer src="/assets/js/pulse.js"></script>
+    <script defer src="/assets/js/feedback.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="nav" id="nav" data-region="nav">
+      <div class="wrap">
+        <a class="brand" href="/"><img src="/assets/img/nbcc-logo.png" alt="Night Before Christmas Campaign" width="50" height="50" loading="lazy" /></a>
+        <nav aria-label="Primary">
+          <ul class="nav-links" id="navLinks">
+            <li><a href="/">Home</a></li>
+            <li><a href="/about-us">About</a></li>
+            <li><a href="/donate">Donate</a></li>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="/supporters">Supporters</a></li>
+          </ul>
+        </nav>
+        <a class="nav-cta" href="/donate">Donate</a>
+        <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+      </div>
+    </header>
+
+    <main class="site-main" id="main" tabindex="-1">
+      <!-- The 2026 feedback survey (docs/superpowers/specs/2026-12-10-feedback-survey-design.md).
+           assets/js/feedback.js builds every section after "About you" from its list of questions,
+           shows only the ones that apply to this person, keeps their answers in this browser as they go,
+           and sends them to POST /api/feedback. Choosing to stay anonymous sends no contact details. -->
+      <section class="page-top fb-top" id="fbIntro" aria-labelledby="fb-heading">
+        <div class="wrap">
+          <div class="intro-hero">
+            <span class="eyebrow">Feedback 2026</span>
+            <h1 id="fb-heading">Help us shape our tenth year</h1>
+            <div class="rule"><i></i></div>
+            <p class="lede">Thank you for being part of NBCC this Christmas. In 2027 we celebrate ten years as a registered charity, and we want to make it our best yet. Tell us how this year went for you, what worked, what could be better, and any ideas you&rsquo;d love us to try. It takes about 5 to 8 minutes, and you can answer as much or as little as you like.</p>
+            <p class="fb-story-line">Have a story to share instead? That&rsquo;s different, and we&rsquo;d love to hear it: visit <a href="/story">nbcc.scot/story</a>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section flush-top" aria-label="The feedback survey">
+        <div class="wrap">
+          <div class="fb-narrow">
+            <div class="fb-progress" id="fbProgress" role="progressbar" aria-label="How far through the survey you are" aria-valuemin="1" aria-valuenow="1" aria-valuemax="1">
+              <span class="fb-progress-text" id="fbProgressText">Part 1 of 1: About you</span>
+              <span class="fb-progress-track" aria-hidden="true"><span class="fb-progress-fill" id="fbProgressFill"></span></span>
+            </div>
+
+            <form id="fbForm" action="/api/feedback" method="post" novalidate>
+              <!-- People never see this box; robots fill it, and the server quietly drops those. -->
+              <div hidden aria-hidden="true">
+                <label for="fbWebsite">Leave blank
+                  <input type="text" id="fbWebsite" name="website" tabindex="-1" autocomplete="off" />
+                </label>
+              </div>
+
+              <section class="card fb-section" id="fbAbout" aria-labelledby="fb_s_about">
+                <h2 id="fb_s_about" tabindex="-1">About you</h2>
+                <p class="fb-intro">Only the questions in this part marked <span class="fb-req-word">required</span> need an answer. Everything else is up to you.</p>
+
+                <div class="fb-q fb-field" data-field="roles">
+                  <fieldset class="fb-set" aria-describedby="fbRoles-hint fbRoles-error">
+                    <legend class="fb-label">Who are you? <span class="fb-req">(required)</span></legend>
+                    <p class="fb-hint" id="fbRoles-hint">Tick all that apply.</p>
+                    <div class="fb-choices">
+                      <label class="fb-choice" for="fb_roles_volunteer"><input type="checkbox" id="fb_roles_volunteer" name="roles" value="volunteer" /><span>Volunteer (Elf)</span></label>
+                      <label class="fb-choice" for="fb_roles_referrer_school"><input type="checkbox" id="fb_roles_referrer_school" name="roles" value="referrer_school" /><span>Referrer: school or nursery</span></label>
+                      <label class="fb-choice" for="fb_roles_referrer_org"><input type="checkbox" id="fb_roles_referrer_org" name="roles" value="referrer_org" /><span>Referrer: organisation</span></label>
+                      <label class="fb-choice" for="fb_roles_dropoff"><input type="checkbox" id="fb_roles_dropoff" name="roles" value="dropoff" /><span>Drop off point (business or venue)</span></label>
+                      <label class="fb-choice" for="fb_roles_donor"><input type="checkbox" id="fb_roles_donor" name="roles" value="donor" /><span>Donor (gave items or money)</span></label>
+                      <label class="fb-choice" for="fb_roles_business"><input type="checkbox" id="fb_roles_business" name="roles" value="business" /><span>Business supporter or sponsor</span></label>
+                      <label class="fb-choice" for="fb_roles_fundraiser"><input type="checkbox" id="fb_roles_fundraiser" name="roles" value="fundraiser" /><span>Fundraiser (ran a bake sale, school collection or similar)</span></label>
+                      <label class="fb-choice" for="fb_roles_event"><input type="checkbox" id="fb_roles_event" name="roles" value="event" /><span>Came to an event</span></label>
+                      <label class="fb-choice" for="fb_roles_support"><input type="checkbox" id="fb_roles_support" name="roles" value="support" /><span>I or my family received support from NBCC</span></label>
+                      <label class="fb-choice" for="fb_roles_other"><input type="checkbox" id="fb_roles_other" name="roles" value="other" /><span>Someone else (please tell us)</span></label>
+                    </div>
+                  </fieldset>
+                  <div class="fb-more" id="fbRoleOther" hidden>
+                    <label class="fb-label" for="fbRoleOtherBox">Please tell us who you are</label>
+                    <input type="text" id="fbRoleOtherBox" name="role_other" maxlength="200" />
+                  </div>
+                  <span class="fb-error" id="fbRoles-error" hidden></span>
+                </div>
+
+                <div class="fb-q fb-field" data-field="over16">
+                  <fieldset class="fb-set" aria-describedby="fbOver16-error">
+                    <legend class="fb-label">Are you 16 or over? <span class="fb-req">(required)</span></legend>
+                    <div class="fb-choices fb-inline">
+                      <label class="fb-choice" for="fb_over16_yes"><input type="radio" id="fb_over16_yes" name="over16" value="yes" /><span>Yes, I&rsquo;m 16 or over</span></label>
+                      <label class="fb-choice" for="fb_over16_no"><input type="radio" id="fb_over16_no" name="over16" value="no" /><span>No</span></label>
+                    </div>
+                  </fieldset>
+                  <span class="fb-error" id="fbOver16-error" hidden></span>
+                </div>
+
+                <div class="fb-under16" id="fbUnder16" role="status" hidden>
+                  <p>Thank you so much for wanting to help! This survey is for people aged 16 and over. Please ask a parent, teacher or group leader to share your thoughts with us, or to get in touch at <a href="mailto:info@nbcc.scot">info@nbcc.scot</a>.</p>
+                </div>
+
+                <div class="fb-q fb-field" data-field="anonymous" id="fbAnonQ" hidden>
+                  <fieldset class="fb-set" aria-describedby="fbAnon-error">
+                    <legend class="fb-label">Would you like to stay anonymous? <span class="fb-req">(required)</span></legend>
+                    <div class="fb-choices">
+                      <label class="fb-choice" for="fb_anonymous_anonymous"><input type="radio" id="fb_anonymous_anonymous" name="anonymous" value="anonymous" /><span>Keep me anonymous</span></label>
+                      <label class="fb-choice" for="fb_anonymous_contact"><input type="radio" id="fb_anonymous_contact" name="anonymous" value="contact" /><span>I&rsquo;m happy for you to get in touch</span></label>
+                    </div>
+                  </fieldset>
+                  <span class="fb-error" id="fbAnon-error" hidden></span>
+                </div>
+
+                <div class="fb-contact" id="fbContact" hidden>
+                  <div class="fb-q fb-field" data-field="name">
+                    <label class="fb-label" for="fbName">Name <span class="fb-req">(required)</span></label>
+                    <input type="text" id="fbName" name="name" maxlength="100" autocomplete="name" aria-describedby="fbName-error" />
+                    <span class="fb-error" id="fbName-error" hidden></span>
+                  </div>
+                  <div class="fb-q fb-field" data-field="contact">
+                    <label class="fb-label" for="fbEmail">Email <span class="fb-req">(required unless you give a phone number)</span></label>
+                    <input type="email" id="fbEmail" name="email" maxlength="200" autocomplete="email" aria-describedby="fbEmail-error" />
+                    <span class="fb-error" id="fbEmail-error" hidden></span>
+                  </div>
+                  <div class="fb-q">
+                    <label class="fb-label" for="fbPhone">Phone <span class="fb-opt">(optional)</span></label>
+                    <input type="tel" id="fbPhone" name="phone" maxlength="30" autocomplete="tel" />
+                  </div>
+                  <div class="fb-q" id="fbOrgField" hidden>
+                    <label class="fb-label" for="fbOrg">Organisation <span class="fb-opt">(optional)</span></label>
+                    <input type="text" id="fbOrg" name="organisation" maxlength="150" autocomplete="organization" />
+                  </div>
+                  <div class="fb-q">
+                    <fieldset class="fb-set" aria-describedby="fbHow-hint">
+                      <legend class="fb-label">How would you like to talk?</legend>
+                      <p class="fb-hint" id="fbHow-hint">Tick all that apply.</p>
+                      <div class="fb-choices">
+                        <label class="fb-choice" for="fb_talk_how_workshop"><input type="checkbox" id="fb_talk_how_workshop" name="talk_how" value="workshop" /><span>In person at the Elves' Workshop</span></label>
+                        <label class="fb-choice" for="fb_talk_how_phone"><input type="checkbox" id="fb_talk_how_phone" name="talk_how" value="phone" /><span>Phone</span></label>
+                        <label class="fb-choice" for="fb_talk_how_meet"><input type="checkbox" id="fb_talk_how_meet" name="talk_how" value="meet" /><span>Google Meet</span></label>
+                        <label class="fb-choice" for="fb_talk_how_email"><input type="checkbox" id="fb_talk_how_email" name="talk_how" value="email" /><span>Email</span></label>
+                      </div>
+                    </fieldset>
+                  </div>
+                  <div class="fb-q">
+                    <fieldset class="fb-set" aria-describedby="fbWhen-hint">
+                      <legend class="fb-label">Best time?</legend>
+                      <p class="fb-hint" id="fbWhen-hint">Tick all that apply.</p>
+                      <div class="fb-choices">
+                        <label class="fb-choice" for="fb_talk_when_weekday_day"><input type="checkbox" id="fb_talk_when_weekday_day" name="talk_when" value="weekday_day" /><span>Weekday daytime</span></label>
+                        <label class="fb-choice" for="fb_talk_when_weekday_evening"><input type="checkbox" id="fb_talk_when_weekday_evening" name="talk_when" value="weekday_evening" /><span>Weekday evening</span></label>
+                        <label class="fb-choice" for="fb_talk_when_weekend"><input type="checkbox" id="fb_talk_when_weekend" name="talk_when" value="weekend" /><span>Weekend</span></label>
+                      </div>
+                    </fieldset>
+                  </div>
+                </div>
+
+                <div class="fb-q" id="fbVisitedQ" hidden>
+                  <fieldset class="fb-set">
+                    <legend class="fb-label">Did you visit the Elves' Workshop at Annbank Village Hall this year?</legend>
+                    <div class="fb-choices fb-inline">
+                      <label class="fb-choice" for="fb_visited_yes"><input type="radio" id="fb_visited_yes" name="visited" value="yes" /><span>Yes</span></label>
+                      <label class="fb-choice" for="fb_visited_no"><input type="radio" id="fb_visited_no" name="visited" value="no" /><span>No</span></label>
+                    </div>
+                  </fieldset>
+                </div>
+              </section>
+
+              <div id="fbSections"></div>
+
+              <div class="fb-finish" id="fbFinish" hidden>
+                <p class="form-privacy">We only collect what you choose to tell us. Only a small part of the NBCC team can see your answers, and anonymous answers aren&rsquo;t linked to anyone. You can read more in our <a href="/privacy">privacy notice</a>.</p>
+                <noscript><p class="form-privacy">This survey needs JavaScript switched on. You can also email your thoughts to info@nbcc.scot.</p></noscript>
+                <button class="btn btn-primary fb-send" type="submit" id="fbSend">Send my feedback</button>
+                <p class="form-status" id="fbStatus" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+
+            <div class="fb-thanks" id="fbThanks" hidden>
+              <div class="card fb-section">
+                <h2 id="fbThanksTitle" tabindex="-1">Thank you. That really means a lot.</h2>
+                <p>Every answer helps us shape NBCC&rsquo;s tenth year, and the things we could do better are some of the most useful of all. Thank you for being honest with us.</p>
+                <p id="fbThanksContact" hidden>You said we can get in touch, so one of the team will be in touch soon, in the way you chose.</p>
+                <p id="fbThanksAnon" hidden>You chose to stay anonymous, so we don&rsquo;t know who you are, and your answers aren&rsquo;t linked to you in any way.</p>
+                <p>We&rsquo;ll share what we heard, and what we&rsquo;re doing about it, by Friday 4th June 2027.</p>
+                <p>Want to talk more? Email <a href="mailto:info@nbcc.scot">info@nbcc.scot</a> or call <a href="tel:+441292811015">01292 811 015</a>. We&rsquo;d love to hear from you.</p>
+              </div>
+              <div class="card fb-story-box">
+                <h2>Have a story to share?</h2>
+                <p>Feedback helps us improve. Stories are different: they show the difference NBCC makes, and with your permission we share them with our volunteers, funders and supporters, including on social media. If you have one, please share it at <a href="/story">nbcc.scot/story</a>. It walks you through how it works and what we need, and you choose how your story is used.</p>
+              </div>
+            </div>
+
+            <div class="card fb-section fb-closed" id="fbClosed" hidden>
+              <h2>Our 2026 feedback survey has now closed</h2>
+              <p>Thank you to everyone who took part. We&rsquo;ll share what we heard, and what we&rsquo;re doing about it, by Friday 4th June 2027.</p>
+            </div>
+
+            <!-- The survey has its own newsletter tick box, so the footer's short sign up form is not added. -->
+            <div id="footSignup" hidden></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" data-region="footer">
+      <div class="wrap">
+        <div class="foot-brand">
+          <img src="/assets/img/nbcc-logo-white.svg" alt="Night Before Christmas Campaign" width="74" height="74" loading="lazy" />
+          <p>NBCC is a volunteer led charity here all year for children, young people and vulnerable adults across South West Scotland.</p>
+          <div class="socials">
+            <a href="https://www.instagram.com/nbcc.scot" target="_blank" rel="noopener" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F8F5EE" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="#F8F5EE" stroke="none"/></svg></a>
+            <a href="https://www.facebook.com/nbcc.scot" target="_blank" rel="noopener" aria-label="Facebook"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F8F5EE" aria-hidden="true"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H7v3h3v6h3v-6h3l1-3h-4v-2c0-.6.4-1 1-1z"/></svg></a>
+            <a href="https://x.com/Nightbeforechr1" target="_blank" rel="noopener" aria-label="X"><svg width="18" height="18" viewBox="0 0 24 24" fill="#F8F5EE" aria-hidden="true"><path d="M18 2h3l-7 8 8 12h-6l-5-7-5 7H3l8-9L3 2h6l4 6z"/></svg></a>
+          </div>
+          <p class="handle">Find us at <b>nbcc.scot</b></p>
+        </div>
+        <div class="foot-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/about-us">About us</a></li>
+            <li><a href="/donate">Donate</a></li>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="/supporters">Supporters</a></li>
+            <li><a href="/my-story">Share your story</a></li>
+          </ul>
+        </div>
+        <div class="foot-col">
+          <h4>Ways to give</h4>
+          <ul>
+            <li><a href="/donate">Donate money</a></li>
+            <li><a href="/contact">Donate items</a></li>
+            <li><a href="/contact">Fundraise for us</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="legal">
+        <div class="wrap">
+          <span>Night Before Christmas Campaign, known as NBCC, is a Scottish Charitable Incorporated Organisation.</span>
+          <span>Scottish Charity Number <a href="https://www.oscr.org.uk/about-charities/search-the-register/charity-details?number=SC047995" target="_blank" rel="noopener">SC047995</a>. Regulated by the Scottish Charity Regulator, OSCR.</span>
+          <span>The Elves' Workshop, Annbank Village Hall, Weston Avenue, Annbank, KA6 5EE</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

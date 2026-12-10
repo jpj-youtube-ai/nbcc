@@ -137,6 +137,12 @@ export const PRIVATE_PAGES: PrivatePage[] = [
     note: "Open all day on the tablet in the Elves' Workshop: somebody who brings something in leaves their details, gets a thank you email, and can join the newsletter. Search engines are told to skip it. The list is in Admin > Giving > Workshop drop-offs.",
   },
   {
+    path: "/feedback",
+    title: "Feedback survey 2026",
+    reach: "unlisted",
+    note: "The 2026 feedback survey, reached from invitation emails, the QR poster in the hall and links we share. Search engines are told to skip it. It closes itself at 11:59pm on Friday 5th February 2027.",
+  },
+  {
     path: "/business/thank-you",
     title: "Business thank you",
     reach: "link-only",
@@ -236,6 +242,8 @@ export const RESERVED_PREFIXES: string[] = [
   "/portal/access",
   // Workshop drop-offs: the tablet page in the Elves' Workshop.
   "/workshop",
+  // The 2026 feedback survey.
+  "/feedback",
   "/privacy",
   "/reset",
   "/sitemap",

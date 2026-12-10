@@ -22,6 +22,7 @@ Feature: Marketing site served by the app
       | /my-story   | Share your story |
       | /newsletter | Join our mailing list |
       | /workshop   | Thank you for bringing something in |
+      | /feedback   | Help us shape our tenth year |
 
   Scenario Outline: raw .html paths canonicalise to the clean URL
     When I GET "<path>" without following redirects
@@ -42,6 +43,7 @@ Feature: Marketing site served by the app
       | /my-story.html   | /my-story |
       | /newsletter.html | /newsletter |
       | /workshop.html   | /workshop |
+      | /feedback.html   | /feedback |
 
   Scenario: the shared stylesheet is served from /assets
     When I GET "/assets/css/styles.css"

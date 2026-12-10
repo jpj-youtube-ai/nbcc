@@ -33,10 +33,10 @@ describe("the workshop drop-offs migration", () => {
     expect(up).not.toMatch(/dropColumn|dropTable|renameColumn|alterColumn/);
   });
 
-  it("sorts last among the migrations", async () => {
+  it("sorts after every migration that was already on main when it shipped", async () => {
     const { readdirSync } = await import("node:fs");
     const all = readdirSync(resolve(ROOT, "migrations")).filter((f) => f.endsWith(".js")).sort();
-    expect(all[all.length - 1]).toBe("1791200000500_workshop-dropoffs.js");
+    expect(all.indexOf("1791200000500_workshop-dropoffs.js")).toBeGreaterThan(all.indexOf("1791200000490_elf-grand-prize.js"));
   });
 });
 

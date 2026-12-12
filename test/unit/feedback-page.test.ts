@@ -239,6 +239,21 @@ describe("anonymity", () => {
     expect(answers.don_again).toBe("A thank you card");
   });
 
+  it("asks volunteers how far they felt part of something bigger, and sends each answer and the comment", () => {
+    begin("volunteer");
+    const q = survey.SECTIONS.find((s) => s.id === "volunteer")!.qs.find((x) => x.id === "vol_values") as { rows: string[][] };
+    expect(q.rows.map((r) => r[0])).toEqual(["bigger", "welcome", "role", "giving", "kind", "together"]);
+    expect(q.rows[2][1]).toBe("I knew what my role was and what I needed to do.");
+    expect(document.body.textContent).toContain("Please describe what happened rather than naming anyone.");
+    tick("vol_values_role", "4");
+    tick("vol_values_kind", "unsure");
+    type("fb_vol_values_next", "A buddy on the first shift");
+    const answers = api.body().answers as Record<string, unknown>;
+    expect(answers.vol_values_role).toBe("4");
+    expect(answers.vol_values_kind).toBe("unsure");
+    expect(answers.vol_values_next).toBe("A buddy on the first shift");
+  });
+
   it("keeps where they came from only when it is one of the five known places", () => {
     start("?src=hall");
     expect(api.body().src).toBe("hall");

@@ -1698,6 +1698,9 @@ are required), and only the sections that apply appear: one per role ticked, the
 visit section after a yes, and the ideas for 2027 drawn from every role ticked (pick up to three).
 A part counter sits under the banner. Answers are kept in the browser (`localStorage`, every access
 in try/catch) and cleared once sent. Only questions on show are sent. The wording is Jaimie's brief.
+Volunteers also rate six statements about belonging and shared values (feeling part of something bigger,
+welcome, knowing their role, how it feels to give, a kind Elves' Workshop, everyone pulling together; agree
+to disagree or Not sure) with an optional comment that asks them not to name anyone (`vol_values`, added 12 Dec).
 
 - **The page:** `feedback.html` at the clean URL `/feedback` (`_redirects`, `Dockerfile`), the site's
   own banner and footer, `noindex`, not in the menu or site map (listed in the admin's private pages,

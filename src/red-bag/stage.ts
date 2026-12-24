@@ -119,8 +119,8 @@ export function addFillStageStyles(html: string): string {
  * The home page with the stage, between the hero and the four tags, as the page goes out: the file
  * does not change. No stage (it was left out), or no place for it: the page as it came.
  */
-// Freddie's film at the top of the home page (index.html) ends on "Fill a bag at nbcc.scot/fill".
-// The file ends it with a Donate button; while Fill a Red Bag is on (whenever the stage is), it
+// The film at the top of the home page (index.html) ends with a Donate button in the
+// file; while Fill a Red Bag is on (whenever the stage is), it
 // becomes Fill a bag, so no page in the file ever links to /fill, as this module's rule is.
 const FILM_DONATE = '<a class="btn hf-fill" href="/donate" data-hf-fill>Donate</a>';
 const FILM_FILL = '<a class="btn hf-fill" href="/fill" data-hf-fill>Fill a bag</a>';

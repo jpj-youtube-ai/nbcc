@@ -3,8 +3,9 @@ import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { addFillStageToHome } from "../../src/red-bag/stage";
 
-// Freddie's film at the top of the home page (Jaimie, 21 November 2026;
-// docs/superpowers/specs/2026-11-21-home-freddie-film-design.md). The markup, as index.html carries it.
+// The film at the top of the home page: NBCC's Christmas Eve 2026 thank you message, in the place made
+// for Freddie's film (docs/superpowers/specs/2026-11-21-home-freddie-film-design.md). The markup, as
+// index.html carries it.
 
 const ROOT = resolve(__dirname, "../..");
 const home = readFileSync(resolve(ROOT, "index.html"), "utf8");
@@ -18,11 +19,13 @@ describe("the film section", () => {
     expect(home.indexOf("data-home-film")).toBeGreaterThan(home.indexOf('<main'));
   });
 
-  it("says what it is, in Jaimie's words", () => {
+  it("says it is a thank you, and nothing of Freddie's film is left in it", () => {
     const w = words(section);
-    expect(w).toContain("Our new animated film");
-    expect(w).toContain("Watch Freddie’s story");
-    expect(w).toContain("Based on a true story.");
+    expect(w).toContain("Christmas Eve 2026");
+    expect(w).toContain("A huge thank you");
+    expect(w).toContain("To everyone who has supported us this year.");
+    expect(w).toContain("Play our thank you message");
+    expect(section).not.toMatch(/freddie|animated/i);
   });
 
   it("has a silent, inline film that loads little until asked, with its still and captions", () => {
@@ -30,11 +33,11 @@ describe("the film section", () => {
     expect(video).toMatch(/\bmuted\b/);
     expect(video).toMatch(/\bplaysinline\b/);
     expect(video).toContain('preload="metadata"');
-    expect(video).toContain('poster="/assets/video/freddie-film-poster.jpg"');
+    expect(video).toContain('poster="/assets/video/thank-you-2026-poster.jpg"');
     expect(video).not.toMatch(/\bautoplay\b/); // the script decides, so reduced motion and Save-Data are respected
     expect(video).not.toMatch(/\bloop\b/);
-    expect(section).toContain('<source src="/assets/video/freddie-film.mp4" type="video/mp4" />');
-    expect(section).toMatch(/<track kind="captions" srclang="en" label="English" src="\/assets\/video\/freddie-film.en.vtt" default \/>/);
+    expect(section).toContain('<source src="/assets/video/thank-you-2026.mp4" type="video/mp4" />');
+    expect(section).toMatch(/<track kind="captions" srclang="en" label="English" src="\/assets\/video\/thank-you-2026\.en\.vtt" default \/>/);
   });
 
   it("has Tap for sound, pause, play, captions, and the ending's Fill a bag and Watch again", () => {
@@ -53,6 +56,19 @@ describe("the film section", () => {
     expect(home).toContain('<link rel="stylesheet" href="/assets/css/home-film.css" />');
   });
 
+  it("shows this film's own still behind it while it loads", () => {
+    const css = readFileSync(resolve(ROOT, "assets/css/home-film.css"), "utf8");
+    expect(css).toContain("url(/assets/video/thank-you-2026-poster.jpg)");
+    expect(css).not.toContain("freddie-film");
+  });
+
+  it("keeps the play button along the bottom, so it never covers a face in the still", () => {
+    const css = readFileSync(resolve(ROOT, "assets/css/home-film.css"), "utf8");
+    const play = css.match(/^\.hf-play\{[^}]*\}/m)![0];
+    expect(play).toContain("align-items:flex-end");
+    expect(play).not.toContain("flex-direction:column");
+  });
+
   it("keeps the house style: no dashes between words", () => {
     expect(words(section)).not.toMatch(/[–—]/);
   });
@@ -60,16 +76,27 @@ describe("the film section", () => {
 
 describe("the film files", () => {
   it("are all there, the film small enough for a phone", () => {
-    expect(statSync(resolve(ROOT, "assets/video/freddie-film.mp4")).size).toBeLessThan(20 * 1024 * 1024);
-    expect(statSync(resolve(ROOT, "assets/video/freddie-film-poster.jpg")).size).toBeLessThan(200 * 1024);
+    expect(statSync(resolve(ROOT, "assets/video/thank-you-2026.mp4")).size).toBeLessThan(20 * 1024 * 1024);
+    expect(statSync(resolve(ROOT, "assets/video/thank-you-2026-poster.jpg")).size).toBeLessThan(200 * 1024);
   });
 
   it("captions say it as NBCC says it", () => {
-    const vtt = readFileSync(resolve(ROOT, "assets/video/freddie-film.en.vtt"), "utf8");
+    const vtt = readFileSync(resolve(ROOT, "assets/video/thank-you-2026.en.vtt"), "utf8");
     expect(vtt.startsWith("WEBVTT")).toBe(true);
-    for (const w of ["Big tyres, big roars.", "wee boy", "Night Before Christmas Campaign", "A Red Bag Full of Joy."]) expect(vtt).toContain(w);
-    expect(vtt).not.toMatch(/\bwe boy\b/);
-    expect(vtt).not.toContain("Big for you");
+    for (const w of ["Night Before\nChristmas Campaign", "over 90 drop-off points", "over 170 volunteers", "4,888 children", "Merry Christmas."]) expect(vtt.replace(/\r/g, "")).toContain(w);
+    expect(vtt).not.toMatch(/\bum\b/i);
+  });
+
+  it("captions run in order, one at a time, inside the film's 91 seconds", () => {
+    const vtt = readFileSync(resolve(ROOT, "assets/video/thank-you-2026.en.vtt"), "utf8");
+    const secs = (t: string) => t.split(":").reduce((a, b) => a * 60 + Number(b), 0);
+    const cues = [...vtt.matchAll(/([\d:.]+) --> ([\d:.]+)/g)].map((m) => [secs(m[1]), secs(m[2])]);
+    expect(cues.length).toBeGreaterThan(20);
+    cues.forEach(([from, to], i) => {
+      expect(to).toBeGreaterThan(from);
+      if (i) expect(from).toBeGreaterThanOrEqual(cues[i - 1][1]);
+    });
+    expect(cues[cues.length - 1][1]).toBeLessThanOrEqual(91.3);
   });
 });
 

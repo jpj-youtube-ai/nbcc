@@ -1,8 +1,8 @@
-// Freddie's film at the top of the home page. What it does, and why, is in README.md ("Freddie's film
-// at the very top of the home page"). Kept short: every byte here counts against the home page's budget.
+// The film at the top of the home page. What it does, and why, is in README.md ("The film at the very
+// top of the home page"). Kept short: every byte here counts against the home page's budget.
 (function () {
   "use strict";
-  var SEEN = "nbcc-freddie-film-seen";
+  var SEEN = "nbcc-thank-you-2026-seen";
 
   function initHomeFilm(doc, win) {
     var root = doc.querySelector("[data-home-film]");

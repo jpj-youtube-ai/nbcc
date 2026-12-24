@@ -565,20 +565,26 @@ and accessibility floor (REQ-032: alt text, keyboard-focusable CTAs). Verified b
 > italic is synthesised (only Playfair 700 normal is self-hosted). The hi-res hero
 > logo asset is REQ-034.
 
-### Freddie's film at the very top of the home page (21 November 2026)
+### The film at the very top of the home page (since 21 November 2026)
 
-The first thing on the home page is our animated film, Freddie's story, in a maroon band: "Our new
-animated film", "Watch Freddie's story", "Based on a true story." The film is
-`assets/video/freddie-film.mp4` (1080p, about 16MB, made web-ready with `+faststart`), its still is
-`freddie-film-poster.jpg` and its captions `freddie-film.en.vtt`. The film's last picture is our own
-end slate: the NBCC logo, "Fill a bag" and "nbcc.scot/fill". The full-quality copy lives with the
-charity's own files, not in this repo.
+The first thing on the home page is a film in a maroon band. Since Christmas Eve 2026 it is our filmed
+thank you message: "Christmas Eve 2026", "A huge thank you", "To everyone who has supported us this
+year." The film is `assets/video/thank-you-2026.mp4` (1080p, about 17MB, made web-ready with
+`+faststart`, the phone's own details such as location taken out), its still is
+`thank-you-2026-poster.jpg` and its captions `thank-you-2026.en.vtt`.
+
+Before it, from 21 November, the band held our animated film, Freddie's story. Its files
+(`freddie-film.mp4`, `freddie-film-poster.jpg`, `freddie-film.en.vtt`) are kept in `assets/video` so it
+can go back. To change the film: new file names (videos are cached for a week), the words and paths in
+`index.html`, the still in `home-film.css`, and a new "seen" name in `home-film.js`, so people who saw
+the last film still have the new one start for them. The full-quality copies live with the charity's
+own files, not in this repo.
 
 - **It plays by itself on a first visit, silently, with captions on.** No browser lets a page play
   sound by itself, so a big "Tap for sound" button starts it again from the beginning with sound.
   There is always a pause button. It never plays by itself for someone whose device asks for less
   motion or to save data, nor on a later visit (one note in the visitor's own browser,
-  `nbcc-freddie-film-seen`): they see its still and a big play button. Without JavaScript it is a
+  `nbcc-thank-you-2026-seen`): they see its still and a big play button. Without JavaScript it is a
   plain player with the browser's own controls. `assets/js/home-film.js` does all of this.
 - **At the end** two buttons appear under it, and the first takes the focus. In `index.html` they are
   Donate and Watch again. While Fill a Red Bag is on, the server turns Donate into **Fill a bag**

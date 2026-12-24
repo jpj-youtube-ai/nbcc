@@ -569,9 +569,11 @@ and accessibility floor (REQ-032: alt text, keyboard-focusable CTAs). Verified b
 
 The first thing on the home page is a film in a maroon band. Since Christmas Eve 2026 it is our filmed
 thank you message: "Christmas Eve 2026", "A huge thank you", "To everyone who has supported us this
-year." The film is `assets/video/thank-you-2026.mp4` (1080p, about 17MB, made web-ready with
+year." The film is `assets/video/thank-you-2026-edit.mp4` (1080p, about 19MB, made web-ready with
 `+faststart`, the phone's own details such as location taken out), its still is
-`thank-you-2026-poster.jpg` and its captions `thank-you-2026.en.vtt`.
+`thank-you-2026-edit-poster.jpg` and its captions `thank-you-2026-edit.en.vtt`. This is the edited version
+(TASK-658), as on NBCC's Facebook: the NBCC logo in its top right corner and a "Thank you so much" closing
+card. The film's own buttons (Tap for sound, captions, pause) sit together at the top left, off that logo.
 
 Before it, from 21 November, the band held our animated film, Freddie's story. Its files
 (`freddie-film.mp4`, `freddie-film-poster.jpg`, `freddie-film.en.vtt`) are kept in `assets/video` so it
@@ -584,7 +586,7 @@ own files, not in this repo.
   sound by itself, so a big "Tap for sound" button starts it again from the beginning with sound.
   There is always a pause button. It never plays by itself for someone whose device asks for less
   motion or to save data, nor on a later visit (one note in the visitor's own browser,
-  `nbcc-thank-you-2026-seen`): they see its still and a big play button. Without JavaScript it is a
+  `nbcc-thank-you-2026-edit-seen`): they see its still and a big play button. Without JavaScript it is a
   plain player with the browser's own controls. `assets/js/home-film.js` does all of this.
 - **At the end** two buttons appear under it, and the first takes the focus. In `index.html` they are
   Donate and Watch again. While Fill a Red Bag is on, the server turns Donate into **Fill a bag**

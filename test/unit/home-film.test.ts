@@ -33,11 +33,11 @@ describe("the film section", () => {
     expect(video).toMatch(/\bmuted\b/);
     expect(video).toMatch(/\bplaysinline\b/);
     expect(video).toContain('preload="metadata"');
-    expect(video).toContain('poster="/assets/video/thank-you-2026-poster.jpg"');
+    expect(video).toContain('poster="/assets/video/thank-you-2026-edit-poster.jpg"');
     expect(video).not.toMatch(/\bautoplay\b/); // the script decides, so reduced motion and Save-Data are respected
     expect(video).not.toMatch(/\bloop\b/);
-    expect(section).toContain('<source src="/assets/video/thank-you-2026.mp4" type="video/mp4" />');
-    expect(section).toMatch(/<track kind="captions" srclang="en" label="English" src="\/assets\/video\/thank-you-2026\.en\.vtt" default \/>/);
+    expect(section).toContain('<source src="/assets/video/thank-you-2026-edit.mp4" type="video/mp4" />');
+    expect(section).toMatch(/<track kind="captions" srclang="en" label="English" src="\/assets\/video\/thank-you-2026-edit\.en\.vtt" default \/>/);
   });
 
   it("has Tap for sound, pause, play, captions, and the ending's Fill a bag and Watch again", () => {
@@ -58,7 +58,7 @@ describe("the film section", () => {
 
   it("shows this film's own still behind it while it loads", () => {
     const css = readFileSync(resolve(ROOT, "assets/css/home-film.css"), "utf8");
-    expect(css).toContain("url(/assets/video/thank-you-2026-poster.jpg)");
+    expect(css).toContain("url(/assets/video/thank-you-2026-edit-poster.jpg)");
     expect(css).not.toContain("freddie-film");
   });
 
@@ -69,6 +69,14 @@ describe("the film section", () => {
     expect(play).not.toContain("flex-direction:column");
   });
 
+  it("keeps its small buttons together on the left, off the NBCC logo in the film's top right corner", () => {
+    const css = readFileSync(resolve(ROOT, "assets/css/home-film.css"), "utf8");
+    const bar = section.match(/<div class="hf-bar">[\s\S]*?<\/div>/)![0];
+    expect(bar).not.toContain("hf-gap");
+    expect(css).not.toContain(".hf-gap");
+    expect(css.match(/^\.hf-bar\{[^}]*\}/m)![0]).not.toMatch(/justify-content:(flex-end|space-between|end)/);
+  });
+
   it("keeps the house style: no dashes between words", () => {
     expect(words(section)).not.toMatch(/[–—]/);
   });
@@ -76,19 +84,19 @@ describe("the film section", () => {
 
 describe("the film files", () => {
   it("are all there, the film small enough for a phone", () => {
-    expect(statSync(resolve(ROOT, "assets/video/thank-you-2026.mp4")).size).toBeLessThan(20 * 1024 * 1024);
-    expect(statSync(resolve(ROOT, "assets/video/thank-you-2026-poster.jpg")).size).toBeLessThan(200 * 1024);
+    expect(statSync(resolve(ROOT, "assets/video/thank-you-2026-edit.mp4")).size).toBeLessThan(20 * 1024 * 1024);
+    expect(statSync(resolve(ROOT, "assets/video/thank-you-2026-edit-poster.jpg")).size).toBeLessThan(200 * 1024);
   });
 
   it("captions say it as NBCC says it", () => {
-    const vtt = readFileSync(resolve(ROOT, "assets/video/thank-you-2026.en.vtt"), "utf8");
+    const vtt = readFileSync(resolve(ROOT, "assets/video/thank-you-2026-edit.en.vtt"), "utf8");
     expect(vtt.startsWith("WEBVTT")).toBe(true);
     for (const w of ["Night Before\nChristmas Campaign", "over 90 drop-off points", "over 170 volunteers", "4,888 children", "Merry Christmas."]) expect(vtt.replace(/\r/g, "")).toContain(w);
     expect(vtt).not.toMatch(/\bum\b/i);
   });
 
-  it("captions run in order, one at a time, inside the film's 91 seconds", () => {
-    const vtt = readFileSync(resolve(ROOT, "assets/video/thank-you-2026.en.vtt"), "utf8");
+  it("captions run in order, one at a time, done before the film's closing card at 90.7 seconds", () => {
+    const vtt = readFileSync(resolve(ROOT, "assets/video/thank-you-2026-edit.en.vtt"), "utf8");
     const secs = (t: string) => t.split(":").reduce((a, b) => a * 60 + Number(b), 0);
     const cues = [...vtt.matchAll(/([\d:.]+) --> ([\d:.]+)/g)].map((m) => [secs(m[1]), secs(m[2])]);
     expect(cues.length).toBeGreaterThan(20);
@@ -96,7 +104,7 @@ describe("the film files", () => {
       expect(to).toBeGreaterThan(from);
       if (i) expect(from).toBeGreaterThanOrEqual(cues[i - 1][1]);
     });
-    expect(cues[cues.length - 1][1]).toBeLessThanOrEqual(91.3);
+    expect(cues[cues.length - 1][1]).toBeLessThanOrEqual(90.7);
   });
 });
 

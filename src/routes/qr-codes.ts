@@ -1,7 +1,7 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { authorizeSection } from "./admin-authz";
 import { qrGates } from "./admin-qr";
-import { SITE_PAGES } from "../site/pages";
+import { LINKABLE_PAGES } from "../site/pages";
 import { drawQr } from "../site/qr";
 import {
   cleanName,
@@ -48,14 +48,14 @@ export async function getNamedCodes(req: Request, res: Response): Promise<Respon
   try {
     const [codes, days, gates] = await Promise.all([listQrCodes(), listScanDays(), qrGates()]);
     const today = ukDay(new Date());
-    const destinations = qrDestinations(SITE_PAGES, gates);
+    const destinations = qrDestinations(LINKABLE_PAGES, gates);
     const live = new Map(destinations.map((d) => [d.value, d.live]));
     const out = await Promise.all(
       codes.map(async (c) => ({
         id: c.id,
         name: c.name,
         target: c.target,
-        targetTitle: destinationTitle(c.target, SITE_PAGES),
+        targetTitle: destinationTitle(c.target, LINKABLE_PAGES),
         targetLive: live.get(c.target) ?? true,
         hidden: c.hidden,
         link: namedShortLink(c.id),
@@ -78,7 +78,7 @@ export async function postNamedCode(req: Request, res: Response): Promise<Respon
   const body = (req.body ?? {}) as Record<string, unknown>;
   const name = cleanName(body.name);
   if (!name) return res.status(400).json({ error: BAD_NAME, field: "name" });
-  if (!isDestination(body.target, SITE_PAGES)) return res.status(400).json({ error: BAD_TARGET, field: "target" });
+  if (!isDestination(body.target, LINKABLE_PAGES)) return res.status(400).json({ error: BAD_TARGET, field: "target" });
   try {
     const code = await createQrCode(name, body.target, `admin:${claims.email}`);
     return res.status(201).json({ id: code.id, link: namedShortLink(code.id) });
@@ -102,7 +102,7 @@ export async function patchNamedCode(req: Request, res: Response): Promise<Respo
     change.name = name;
   }
   if (body.target !== undefined) {
-    if (!isDestination(body.target, SITE_PAGES)) return res.status(400).json({ error: BAD_TARGET, field: "target" });
+    if (!isDestination(body.target, LINKABLE_PAGES)) return res.status(400).json({ error: BAD_TARGET, field: "target" });
     change.target = body.target;
   }
   if (body.hidden !== undefined) {

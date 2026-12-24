@@ -112,6 +112,10 @@ export interface PrivatePage {
   reach: PageReach;
   /** Plain English, for a volunteer who has never seen this page. */
   note: string;
+  /** Only sends people on to another page now, so it is not offered for a new QR code. */
+  forwards?: boolean;
+  /** Only up while fundraising is switched on, as on SitePage. */
+  fundraisingGated?: boolean;
 }
 
 /**
@@ -141,6 +145,13 @@ export const PRIVATE_PAGES: PrivatePage[] = [
     title: "Feedback survey 2026",
     reach: "unlisted",
     note: "The 2026 feedback survey, reached from invitation emails, the QR poster in the hall and links we share. Search engines are told to skip it. It closes itself at 11:59pm on Friday 5th February 2027.",
+  },
+  {
+    path: "/fundraise/sponsor-form",
+    title: "Blank sponsor form",
+    reach: "unlisted",
+    note: "A sponsor form to print, for anyone raising money for us. Linked from Fundraising help. Search engines are told to skip it.",
+    fundraisingGated: true,
   },
   {
     path: "/business/thank-you",
@@ -189,6 +200,7 @@ export const PRIVATE_PAGES: PrivatePage[] = [
     title: "Red bags at the Festive Ball",
     reach: "unlisted",
     note: "Where the QR code on each table card at the Festive Ball goes, to give £50 a red bag. Search engines are told to skip it, and from Monday 9 November 2026 it goes to Fill a Red Bag.",
+    forwards: true,
   },
   {
     path: "/bag/thank-you",
@@ -202,6 +214,22 @@ export const PRIVATE_PAGES: PrivatePage[] = [
     reach: "staff",
     note: "This tool. Staff only, and behind a password and a code.",
   },
+];
+
+/**
+ * Every page a person can be sent a link to (TASK-657): the site's own, then the ones kept off the
+ * site map but open to anyone with the address, such as the feedback survey. Admin > QR codes offers
+ * these and Analytics names their scans. Never a staff page, nor one made for one person's own link.
+ * Not for /sitemap or sitemap.xml: those read SITE_PAGES alone.
+ */
+export const LINKABLE_PAGES: SitePage[] = [
+  ...SITE_PAGES,
+  ...PRIVATE_PAGES.filter((p) => p.reach === "unlisted" && !p.forwards).map((p) => ({
+    path: p.path,
+    title: p.title,
+    listedByDefault: false,
+    fundraisingGated: p.fundraisingGated,
+  })),
 ];
 
 // Paths (and prefixes) that must never appear on the sitemap page// Paths (and prefixes) that must never appear on the sitemap page, in sitemap.xml, or as an

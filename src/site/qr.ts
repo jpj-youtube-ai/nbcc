@@ -3,9 +3,8 @@ import type { SitePage } from "./pages";
 
 // TASK-492: QR codes for the pages of nbcc.scot, made in the admin for posters, leaflets and
 // slides. The rules here are pure: which pages get a code, the link a code carries, and which
-// typed addresses are allowed. The pages come from the site's one page list (SITE_PAGES), which
-// also feeds /sitemap and Admin > Site pages, so a page added there gets its code with no more
-// work. Drawing the codes is drawQr, below; the routes are src/routes/admin-qr.ts.
+// typed addresses are allowed. The pages come from LINKABLE_PAGES (src/site/pages.ts): the site's own
+// page list, then the unlisted pages, so a page added to either gets its code with no more work. Drawing the codes is drawQr, below; the routes are src/routes/admin-qr.ts.
 
 /** Where every code points. Always the public site, whichever host the admin is opened on. */
 export const QR_BASE = "https://nbcc.scot";

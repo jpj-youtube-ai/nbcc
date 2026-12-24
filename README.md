@@ -7307,9 +7307,12 @@ Tests: `test/unit/admin-settings-team.test.ts`, `admin-settings-account.test.ts`
 **Admin → QR codes** makes a QR code for any page of nbcc.scot, for posters, leaflets, table cards,
 slides and social posts. The design is in `docs/superpowers/specs/2026-10-02-admin-qr-codes-design.md`.
 
-- **Every page, automatically.** The list comes from the site's one page list (`SITE_PAGES` in
-  `src/site/pages.ts`), which also feeds /sitemap, sitemap.xml and Admin → Site pages. A page
-  added there gets its QR code with no more work. The Festive Ball, Get involved, Fundraising and
+- **Every page, automatically.** The list is `LINKABLE_PAGES` in `src/site/pages.ts`: the site's own
+  page list (`SITE_PAGES`, which also feeds /sitemap, sitemap.xml and Admin → Site pages), then the
+  pages kept off the site map but open to anyone with the address: the feedback survey, Workshop
+  drop-offs, the site map itself and the blank sponsor form (TASK-657; before it, those could not be
+  chosen). A page added to either list gets its QR code with no more work. Staff pages, pages made for
+  one person's own link, and an address that only forwards (`/bag`) are never offered. The Festive Ball, Get involved, Fundraising and
   Elf Detective School (`/elf`) pages are listed even while switched off, marked "Not live yet", so
   posters, and schools' letters home, can be made before launch.
 - **Two downloads per code**, named after the page (`nbcc-qr-donate.svg`):
@@ -7348,7 +7351,7 @@ billboard or a business card, so staff can see which ones work. The design is in
 `docs/superpowers/specs/2026-11-03-named-qr-codes-design.md`.
 
 - **Admin → QR codes, at the top:** "Make a new QR code" takes a **name** (staff only, up to 80
-  letters) and **Goes to**, chosen from a list: every page in `SITE_PAGES`, then our three sign up
+  letters) and **Goes to**, chosen from a list: every page in `LINKABLE_PAGES`, then our three sign up
   sites, drop.nbcc.scot, referrals.nbcc.scot and vol.nbcc.scot (`qrDestinations`,
   `src/site/qr-named.ts`). Nothing is typed, and the server takes only a value from that list
   (`isDestination`), so a typo can never break a printed code. The page codes stay underneath.

@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import { authorizeSection } from "./admin-authz";
-import { SITE_PAGES } from "../site/pages";
+import { LINKABLE_PAGES } from "../site/pages";
 import { drawQr, qrLink, qrPath, qrRows, qrSlug, type QrGates } from "../site/qr";
 
 // TASK-492: QR codes for the pages of nbcc.scot, in the admin.
@@ -35,7 +35,7 @@ export async function qrGates(): Promise<QrGates> {
 export async function getQrCodes(req: Request, res: Response): Promise<Response | void> {
   if (!(await authorizeSection(req, res, "site", "view"))) return;
   try {
-    const rows = qrRows(SITE_PAGES, await qrGates());
+    const rows = qrRows(LINKABLE_PAGES, await qrGates());
     // Each code drawn as an SVG for its preview: a few kilobytes a page, and no second round trip.
     const pages = await Promise.all(rows.map(async (r) => ({ ...r, svg: (await drawQr(r.link, "svg")) as string })));
     return res.status(200).json({ pages });

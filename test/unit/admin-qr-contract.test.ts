@@ -16,7 +16,7 @@ import { getNamedCodes, postNamedCode, patchNamedCode } from "../../src/routes/q
 import { getQrCodes } from "../../src/routes/admin-qr";
 import { getAdminSitePages } from "../../src/routes/admin";
 import { qrRows as pageRows, ALL_GATES_OPEN } from "../../src/site/qr";
-import { SITE_PAGES } from "../../src/site/pages";
+import { LINKABLE_PAGES } from "../../src/site/pages";
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -90,6 +90,7 @@ describe("QR codes with the real server's answer", () => {
     expect(groups).toEqual(["Pages of nbcc.scot", "Our sign up sites"]);
     const values = qa("#qrNewTarget option").map((o) => (o as HTMLOptionElement).value).filter(Boolean);
     expect(values).toContain("/donate");
+    expect(values).toContain("/feedback"); // off the site map, but sent out in emails (TASK-657)
     expect(values).toContain("https://vol.nbcc.scot");
   });
 
@@ -103,7 +104,7 @@ describe("QR codes with the real server's answer", () => {
 
   it("lists a quick code for every page of the site, and finds one", async () => {
     await open("qr");
-    expect(qa("#qrList .qr-card")).toHaveLength(pageRows(SITE_PAGES, ALL_GATES_OPEN).length);
+    expect(qa("#qrList .qr-card")).toHaveLength(pageRows(LINKABLE_PAGES, ALL_GATES_OPEN).length);
     const search = el("qrSearch") as HTMLInputElement;
     search.value = "ticket terms";
     search.dispatchEvent(new Event("input", { bubbles: true }));

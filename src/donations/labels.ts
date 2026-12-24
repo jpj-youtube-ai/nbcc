@@ -5,7 +5,7 @@
 
 import { invoiceNumber } from "../invoices/model";
 import { labelQrScans } from "../site/qr";
-import { ALL_PAGES, SITE_PAGES } from "../site/pages";
+import { ALL_PAGES, LINKABLE_PAGES } from "../site/pages";
 
 export interface GivenOnFacts {
   /** 'uniform': a school uniform bought through the uniform payment link (TASK-604), never a gift. */
@@ -106,7 +106,7 @@ export function qrArrivalName(campaign: string | null, named: ReadonlyMap<string
   if (!campaign) return null;
   const name = named.get(campaign);
   if (name) return { name, page: false };
-  const [{ label }] = labelQrScans([{ campaign, visits: 0 }], SITE_PAGES);
+  const [{ label }] = labelQrScans([{ campaign, visits: 0 }], LINKABLE_PAGES);
   // labelQrScans shows a tag that is no page as an address ("/zz"): that names nothing.
   return label.startsWith("/") ? null : { name: label, page: true };
 }

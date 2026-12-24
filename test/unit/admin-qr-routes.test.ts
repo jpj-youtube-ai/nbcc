@@ -89,6 +89,7 @@ describe("GET /api/admin/qr-codes", () => {
     expect(pages.find((p) => p.path === "/get-involved")?.live).toBe(true);
     expect(pages.find((p) => p.path === "/fundraise")?.live).toBe(false);
     expect(pages.length).toBeGreaterThanOrEqual(SITE_PAGES.length);
+    expect(pages.find((p) => p.path === "/feedback")).toMatchObject({ live: true });
   });
 
   // A switch that cannot be read is treated as off: better "not live yet" than a dead poster.

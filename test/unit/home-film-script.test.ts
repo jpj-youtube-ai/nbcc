@@ -52,7 +52,7 @@ function load(o: { reduce?: boolean; saveData?: boolean; seen?: boolean; playabl
     (video as unknown as { paused: boolean }).paused = true;
     video.dispatchEvent(new Event("pause"));
   });
-  store = o.seen ? { "nbcc-freddie-film-seen": "1" } : {};
+  store = o.seen ? { "nbcc-thank-you-2026-seen": "1" } : {};
   const win = {
     matchMedia: (q: string) => ({ matches: q.includes("reduce") ? !!o.reduce : false }),
     navigator: { connection: o.saveData ? { saveData: true } : {} },
@@ -87,7 +87,7 @@ describe("on a first visit", () => {
   it("remembers the visit, so the next one waits for a tap", async () => {
     load();
     await flush();
-    expect(store["nbcc-freddie-film-seen"]).toBe("1");
+    expect(store["nbcc-thank-you-2026-seen"]).toBe("1");
   });
 });
 

@@ -2,7 +2,7 @@
 // top of the home page"). Kept short: every byte here counts against the home page's budget.
 (function () {
   "use strict";
-  var SEEN = "nbcc-thank-you-2026-seen";
+  var SEEN = "nbcc-thank-you-2026-edit-seen";
 
   function initHomeFilm(doc, win) {
     var root = doc.querySelector("[data-home-film]");

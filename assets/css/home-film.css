@@ -13,12 +13,11 @@ background-size:140px 140px,90px 90px;background-position:12px 30px,60px 8px}
 .hf-play span:last-child{align-self:flex-end;line-height:clamp(52px,7vw,84px)}
 .hf-frame{position:relative;max-width:1040px;max-width:min(1040px,max(560px,calc((100svh - 360px)*16/9 + 24px)));margin:0 auto;padding:clamp(6px,1vw,12px);border-radius:24px;background:var(--cream);
 box-shadow:0 34px 80px -24px rgba(0,0,0,.6),0 0 0 1px rgba(232,194,122,.55)}
-.hf-video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;background:#2a2238 url(/assets/video/thank-you-2026-poster.jpg) center/cover}
+.hf-video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;background:#2a2238 url(/assets/video/thank-you-2026-edit-poster.jpg) center/cover}
 .hf-video::cue{font-family:"Poppins",sans-serif;font-size:clamp(14px,2.2vw,26px);line-height:1.35;color:#fff;background:rgba(0,0,0,.66)}
 .hf-bar{position:absolute;left:clamp(16px,2.2vw,30px);right:clamp(16px,2.2vw,30px);top:clamp(16px,2.2vw,30px);display:flex;align-items:center;gap:10px;pointer-events:none}
 .hf-bar > *{pointer-events:auto}
 .hf:not(.hf--js) .hf-bar,.hf:not(.hf--js) .hf-play{display:none}
-.hf-gap{flex:1}
 .hf-sound{display:inline-flex;white-space:nowrap;align-items:center;gap:10px;min-height:48px;padding:11px 20px 11px 16px;border:0;border-radius:999px;cursor:pointer;
 background:var(--cream);color:var(--maroon);font:600 clamp(.92rem,1.6vw,1.05rem)/1 "Poppins",sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.38)}
 .hf-sound svg{flex:none}

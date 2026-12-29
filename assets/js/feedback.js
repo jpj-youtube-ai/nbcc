@@ -861,6 +861,8 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { initFeedback: initFeedback, ideasFor: ideasFor, SECTIONS: SECTIONS, IDEAS: IDEAS, ROLES: ROLES };
   } else if (typeof document !== "undefined") {
+    // The questions, for Admin > Content > Feedback, which shows the answers in the survey's own words.
+    window.NbccSurvey = { SECTIONS: SECTIONS, IDEAS: IDEAS, ROLES: ROLES };
     var start = function () { initFeedback(document, window); };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
     else start();

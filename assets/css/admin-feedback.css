@@ -1,0 +1,68 @@
+/* NBCC admin: Feedback (#view-feedback, drawn by assets/js/admin/feedback.js). The kit (admin-kit.css)
+   gives the tiles, cards, parts, buttons, marks and fields; this lays out the survey's answers: bars of
+   one colour with their count beside them, comments, and one answer in full. Nothing scrolls inside a
+   box or sideways; long words wrap; motion is left to the kit. */
+
+#view-feedback .fbk-top { margin: 0 0 18px; }
+#view-feedback .fbk-top .ak-says { margin: 0; }
+#view-feedback .fbk-part { display: grid; gap: 16px; margin-top: 18px; }
+#view-feedback .fbk-part[hidden] { display: none; }
+#view-feedback .fbk-part > * { min-width: 0; margin-top: 0; margin-bottom: 0; }
+#view-feedback .fbk-count:empty { display: none; }
+#view-feedback .fbk-count { padding: 0 8px; border-radius: 999px; background: var(--ov-crimson); color: var(--ov-on-dark); font-size: 0.8rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+#view-feedback .fbk-pick { max-width: 24rem; }
+#view-feedback .fbk-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 16px; align-items: start; }
+#view-feedback .fbk-h { margin: 0 0 12px; font-family: var(--ov-head); font-size: 1.12rem; font-weight: 800; line-height: 1.2; color: var(--ov-maroon); }
+
+/* One part of the survey, opened where it is. A details, so it works from the keyboard as it stands. */
+#view-feedback .fbk-sec > summary { list-style: none; cursor: pointer; }
+#view-feedback .fbk-sec > summary::-webkit-details-marker { display: none; }
+#view-feedback .fbk-sec[open] > summary { border-radius: 15px 15px 0 0; }
+#view-feedback .fbk-sec[open] .ak-item__chev { background: var(--ov-maroon); }
+#view-feedback .fbk-sec[open] .ak-item__chev::before { border-color: var(--ov-on-dark); transform: translate(-50%, -30%) rotate(225deg); }
+#view-feedback .fbk-sec .ak-item__more { gap: 30px; background: var(--ov-card); }
+#view-feedback .fbk-q { display: grid; gap: 10px; min-width: 0; max-width: 52rem; }
+#view-feedback .fbk-q > * { margin: 0; }
+#view-feedback .fbk-q__label { font-family: inherit; font-size: 1rem; font-weight: 700; line-height: 1.35; color: var(--ov-ink); text-wrap: pretty; }
+#view-feedback .fbk-score { font-size: 0.95rem; color: var(--ov-soft); }
+#view-feedback .fbk-score b { font-family: var(--ov-head); font-size: 1.75rem; line-height: 1; color: var(--ov-ink); font-variant-numeric: lining-nums tabular-nums; }
+
+/* The bars: words, bar, count. On a phone the words sit above their own bar. */
+#view-feedback .fbk-bars { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#view-feedback .fbk-bar { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 4.6rem; gap: 2px 12px; align-items: center; font-size: 0.92rem; line-height: 1.35; }
+#view-feedback .fbk-bar__label { overflow-wrap: anywhere; }
+#view-feedback .fbk-bar__track { display: block; height: 14px; border-radius: 0 4px 4px 0; background: var(--ov-warm); box-shadow: inset 0 0 0 1px var(--ov-rule); }
+#view-feedback .fbk-bar__fill { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--ov-maroon); }
+#view-feedback .fbk-bar__n { font-weight: 700; color: var(--ov-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#view-feedback .fbk-bar__pc { font-weight: 400; color: var(--ov-soft); }
+#view-feedback .fbk-bar.is-none .fbk-bar__label, #view-feedback .fbk-bar.is-none .fbk-bar__n, #view-feedback td.is-none { color: var(--ov-soft); font-weight: 400; }
+#view-feedback .fbk-pair .fbk-bar { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 2.4rem; }
+#view-feedback .fbk-words { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+#view-feedback .fbk-words li { max-width: 100%; padding: 4px 12px; border: 2px solid var(--ov-rule); border-radius: 999px; background: var(--ov-warm); overflow-wrap: anywhere; }
+
+#view-feedback .fbk-comments > summary { display: flex; align-items: center; min-height: 44px; color: var(--ov-maroon); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+#view-feedback .fbk-said { display: grid; gap: 10px; margin: 6px 0 0; padding: 0; list-style: none; }
+#view-feedback .fbk-said li { padding: 10px 14px; border-radius: 12px; background: var(--ov-warm); line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+
+#view-feedback .fbk-person, #view-feedback .fbk-quote { display: grid; gap: 12px; }
+#view-feedback .fbk-person > *, #view-feedback .fbk-quote > * { margin: 0; }
+#view-feedback .fbk-person.is-done { box-shadow: none; }
+#view-feedback .fbk-person__name { font-family: var(--ov-head); font-size: 1.15rem; font-weight: 800; line-height: 1.25; color: var(--ov-ink); overflow-wrap: anywhere; }
+#view-feedback .fbk-person__who { margin-top: -8px; font-size: 0.9rem; color: var(--ov-soft); overflow-wrap: anywhere; }
+#view-feedback .fbk-quote .fbk-person__who { margin-top: 0; }
+#view-feedback .fbk-marks { display: flex; flex-wrap: wrap; gap: 6px; }
+#view-feedback .fbk-person .ak-facts a { display: inline-block; padding: 4px 0; color: var(--ov-maroon); text-underline-offset: 4px; }
+#view-feedback .fbk-person .ak-field { max-width: 40rem; }
+#view-feedback .fbk-quote__one { max-width: 46rem; }
+#view-feedback .fbk-quote__one figcaption { font-size: 0.86rem; line-height: 1.4; color: var(--ov-soft); }
+#view-feedback .fbk-quote__one blockquote { margin: 4px 0 0; padding: 0; border: 0; font-size: 1.05rem; line-height: 1.5; color: var(--ov-ink); white-space: pre-line; overflow-wrap: anywhere; }
+
+#view-feedback .fbk-full__title { margin: 0 0 8px; font-family: var(--ov-head); font-size: 1.05rem; font-weight: 800; color: var(--ov-maroon); }
+#view-feedback .fbk-answers { display: grid; gap: 2px; max-width: 46rem; margin: 0; }
+#view-feedback .fbk-answers dt { font-size: 0.86rem; line-height: 1.4; color: var(--ov-soft); }
+#view-feedback .fbk-answers dd { margin: 0 0 10px; line-height: 1.5; color: var(--ov-ink); white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+  #view-feedback .fbk-bar, #view-feedback .fbk-pair .fbk-bar { grid-template-columns: minmax(0, 1fr) 4.6rem; }
+  #view-feedback .fbk-bar__label { grid-column: 1 / -1; }
+}

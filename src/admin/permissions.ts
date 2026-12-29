@@ -57,6 +57,11 @@ export const SECTIONS = [
   // person from the Team matrix. Switching the school on, its prices and its preview link are admin
   // only in the route, whatever this matrix says.
   "elf",
+  // The 2026 feedback survey's answers (Admin > Content > Feedback, 29 December 2026). For Jaimie and
+  // Jon only, and more accounts than theirs hold the admin role, so this is the one section that NO
+  // role carries, admin included: migrations/1791200000520_permissions-feedback.js gives it to their
+  // two accounts, and anyone else only ever gets it per person from the Team matrix.
+  "feedback",
   "team",
 ] as const;
 
@@ -91,7 +96,7 @@ export function roleToPermissions(role: string): PermissionMap {
   if (role === "admin") {
     const perms: PermissionMap = {};
     for (const section of SECTIONS) {
-      perms[section] = "edit";
+      perms[section] = section === "feedback" ? "none" : "edit";
     }
     return perms;
   }
@@ -115,7 +120,7 @@ export function roleToPermissions(role: string): PermissionMap {
   const perms: PermissionMap = {};
   for (const section of SECTIONS) {
     perms[section] =
-      section === "team" || section === "email-audit" || section === "business-supporters" || section === "analytics" || section === "red-bag" || section === "elf"
+      section === "team" || section === "email-audit" || section === "business-supporters" || section === "analytics" || section === "red-bag" || section === "elf" || section === "feedback"
         ? "none"
         : "view";
   }

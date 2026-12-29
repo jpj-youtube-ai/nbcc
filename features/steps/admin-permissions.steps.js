@@ -37,6 +37,7 @@ const SECTIONS = [
   "analytics",
   "red-bag",
   "elf",
+  "feedback",
   "team",
 ];
 

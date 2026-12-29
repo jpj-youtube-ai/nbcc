@@ -37,7 +37,12 @@
 #view-feedback .fbk-bar__pc { font-weight: 400; color: var(--ov-soft); }
 #view-feedback .fbk-bar.is-none .fbk-bar__label, #view-feedback .fbk-bar.is-none .fbk-bar__n, #view-feedback td.is-none { color: var(--ov-soft); font-weight: 400; }
 #view-feedback .fbk-pair .fbk-bar { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 2.4rem; }
-@media (min-width: 861px) { #view-feedback .fbk-q .admin-table th:first-child { width: 42%; } }
+/* The rated questions have up to six answers across: the full width, and headings that never split a word. */
+#view-feedback .fbk-q:has(.admin-table) { max-width: 72rem; }
+@media (min-width: 861px) {
+  #view-feedback .fbk-q .admin-table th:first-child { width: 34%; }
+  #view-feedback .fbk-q .admin-table :is(th, td):not(:first-child) { padding-left: 8px; padding-right: 8px; overflow-wrap: normal; word-break: normal; hyphens: none; }
+}
 #view-feedback .fbk-words { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
 #view-feedback .fbk-words li { max-width: 100%; padding: 4px 12px; border: 2px solid var(--ov-rule); border-radius: 999px; background: var(--ov-warm); overflow-wrap: anywhere; }
 

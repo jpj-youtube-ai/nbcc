@@ -67,5 +67,5 @@
 @media (max-width: 860px) {
   #view-feedback .fbk-bar, #view-feedback .fbk-pair .fbk-bar { grid-template-columns: minmax(0, 1fr) 4.6rem; }
   #view-feedback .fbk-bar__label { grid-column: 1 / -1; }
-  #view-feedback .fbk-person .ak-facts a { padding: 11px 0; }
+  #view-feedback .fbk-person .ak-facts a { padding: 12px 0; }
 }

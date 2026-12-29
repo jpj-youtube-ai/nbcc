@@ -339,7 +339,7 @@
         return el("li", { class: "fbk-bar" + (b.count ? "" : " is-none") }, [
           el("span", { class: "fbk-bar__label", text: b.label }),
           el("span", { class: "fbk-bar__track", "aria-hidden": "true" }, [fill]),
-          el("span", { class: "fbk-bar__n" }, [String(b.count), of ? el("span", { class: "fbk-bar__pc", text: " " + Math.round((b.count / of) * 100) + "%" }) : null]),
+          el("span", { class: "fbk-bar__n" }, [String(b.count), of && b.count ? el("span", { class: "fbk-bar__pc", text: " " + Math.round((b.count / of) * 100) + "%" }) : null]),
         ]);
       }));
     }

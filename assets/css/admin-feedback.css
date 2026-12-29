@@ -37,6 +37,7 @@
 #view-feedback .fbk-bar__pc { font-weight: 400; color: var(--ov-soft); }
 #view-feedback .fbk-bar.is-none .fbk-bar__label, #view-feedback .fbk-bar.is-none .fbk-bar__n, #view-feedback td.is-none { color: var(--ov-soft); font-weight: 400; }
 #view-feedback .fbk-pair .fbk-bar { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 2.4rem; }
+@media (min-width: 861px) { #view-feedback .fbk-q .admin-table th:first-child { width: 42%; } }
 #view-feedback .fbk-words { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
 #view-feedback .fbk-words li { max-width: 100%; padding: 4px 12px; border: 2px solid var(--ov-rule); border-radius: 999px; background: var(--ov-warm); overflow-wrap: anywhere; }
 
@@ -51,6 +52,7 @@
 #view-feedback .fbk-person__who { margin-top: -8px; font-size: 0.9rem; color: var(--ov-soft); overflow-wrap: anywhere; }
 #view-feedback .fbk-quote .fbk-person__who { margin-top: 0; }
 #view-feedback .fbk-marks { display: flex; flex-wrap: wrap; gap: 6px; }
+#view-feedback .fbk-person .ak-facts { align-items: baseline; }
 #view-feedback .fbk-person .ak-facts a { display: inline-block; padding: 4px 0; color: var(--ov-maroon); text-underline-offset: 4px; }
 #view-feedback .fbk-person .ak-field { max-width: 40rem; }
 #view-feedback .fbk-quote__one { max-width: 46rem; }
@@ -65,4 +67,5 @@
 @media (max-width: 860px) {
   #view-feedback .fbk-bar, #view-feedback .fbk-pair .fbk-bar { grid-template-columns: minmax(0, 1fr) 4.6rem; }
   #view-feedback .fbk-bar__label { grid-column: 1 / -1; }
+  #view-feedback .fbk-person .ak-facts a { padding: 11px 0; }
 }

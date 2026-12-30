@@ -102,6 +102,23 @@ jobs:
           node dist/index.js & APP_PID=$!
           bash scripts/smoke.sh http://localhost:3000
           kill $APP_PID
+      # TEMPORARY, this branch only (TASK-659): taken out again before merging.
+      - name: TEMP rehearse the access change on accounts that exist
+        run: |
+          export PGPASSWORD=app; Q="psql -h localhost -U app -d charity -v ON_ERROR_STOP=1"
+          $Q -c "INSERT INTO users (email, full_name, role, password_hash, permissions) VALUES ('jaimie.wakefield@nbcc.scot','A','admin','x','{}'), ('jon@nbcc.scot','B','admin','x','{\"overview\":\"edit\",\"team\":\"edit\"}'), ('other.admin@example.com','C','admin','x','{}'), ('own.access@example.com','D','editor','x','{\"stories\":\"view\"}')"
+          $Q -c "DELETE FROM pgmigrations WHERE name = '1791200000520_permissions-feedback'"
+          npm run migrate
+          $Q -c "SELECT email, permissions FROM users ORDER BY id"
+          $Q -c "SELECT actor, action, entity_id, data FROM audit_log WHERE actor = 'migration:feedback-admin'"
+          $Q -c "DELETE FROM users"
+      - name: TEMP every scenario against the running app
+        run: |
+          node dist/index.js > /tmp/app.log 2>&1 & APP_PID=$!
+          bash scripts/smoke.sh http://localhost:3000
+          npx cucumber-js features/admin-feedback.feature
+          npm run test:bdd
+          kill $APP_PID
 
   # TASK-423: the image is never built by PR checks, so a broken Dockerfile used to reach
   # production before anyone noticed. The nightly backup makes that worse: it needs pg_dump and

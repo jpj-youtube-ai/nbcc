@@ -34,7 +34,7 @@
   var SECTIONS = [
     "overview", "search", "donations", "claims", "gasds", "subscriptions", "stories",
     "ticker", "ball", "events", "fundraising", "contact", "newsletter", "thank-you", "audit", "email-audit", "site", "outreach",
-    "business-supporters", "analytics", "red-bag", "elf", "team",
+    "business-supporters", "analytics", "red-bag", "elf", "feedback", "team",
   ];
   // KEEP IN SYNC with OPERATIONAL_EDITOR_SECTIONS there as well. Not cosmetic either: Manage access
   // pre-fills from this copy and Save stores what it shows, so a section missing here is silently
@@ -76,7 +76,8 @@
   function rolePresetPermissions(role) {
     var perms = {};
     if (role === "admin") {
-      SECTIONS.forEach(function (s) { perms[s] = "edit"; });
+      // Feedback is given to people by name, never by role (src/admin/permissions.ts).
+      SECTIONS.forEach(function (s) { perms[s] = s === "feedback" ? "none" : "edit"; });
       return perms;
     }
     if (role === "editor") {
@@ -87,7 +88,7 @@
     // email-audit mirrors team: donor-identifying send data never arrives with a role below
     // admin — it is granted per person (matches roleToPermissions in src/admin/permissions.ts).
     SECTIONS.forEach(function (s) {
-      perms[s] = s === "team" || s === "email-audit" || s === "business-supporters" || s === "analytics" || s === "red-bag" || s === "elf" ? "none" : "view";
+      perms[s] = s === "team" || s === "email-audit" || s === "business-supporters" || s === "analytics" || s === "red-bag" || s === "elf" || s === "feedback" ? "none" : "view";
     });
     return perms;
   }
@@ -202,6 +203,7 @@
     frKindReset();
     // Nothing of the last person's searches is left for the next one to sign in.
     if (typeof searchReset === "function") searchReset();
+    if (window.AdminFeedback && window.AdminFeedback.reset) window.AdminFeedback.reset();
     el("appView").hidden = true;
     el("loginView").hidden = false;
     var email = el("adminEmail");
@@ -607,6 +609,7 @@
     seenHere = {};
     visitSince = {};
     currentView = null;
+    feedbackWaiting = 0;
     renderNewPills();
   }
   // The comma is for a screen reader, so the section reads as "Contact form, New".
@@ -682,6 +685,7 @@
         b.insertAdjacentHTML("beforeend", NEW_PILL);
       }
     });
+    renderFeedbackCount();
     syncTabBar();
     var toggle = el("adminNavToggle");
     if (!toggle) return;
@@ -689,6 +693,41 @@
     if (oldT) oldT.remove();
     if (any) toggle.insertAdjacentHTML("beforeend", NEW_PILL);
   }
+
+  // Feedback (29 December 2026): how many people who answered the survey are still waiting to be
+  // contacted, beside Feedback, on its group's head and on the phone's Menu button. A number in the
+  // admin only, as Jaimie asked: nothing is emailed. The screen (assets/js/admin/feedback.js) asks for
+  // it afresh each time somebody is ticked off.
+  var feedbackWaiting = 0;
+  function renderFeedbackCount() {
+    Array.prototype.forEach.call(doc.querySelectorAll(".admin-nav-count"), function (old) { old.remove(); });
+    var link = doc.querySelector('.admin-nav-link[data-view="feedback"]');
+    if (!feedbackWaiting || !link || link.hidden) return;
+    var group = link.closest(".admin-nav-group");
+    [link, group && group.querySelector(".admin-nav-grouphead"), el("adminNavToggle")].forEach(function (at) {
+      if (!at) return;
+      at.insertAdjacentHTML("beforeend", '<span class="admin-nav-count"><span class="sr-only">, </span>' + Number(feedbackWaiting) +
+        '<span class="sr-only"> waiting to be contacted</span></span>');
+    });
+  }
+  function refreshFeedbackCount() {
+    if (!canView("feedback")) {
+      feedbackWaiting = 0;
+      renderFeedbackCount();
+      return;
+    }
+    authFetch("/api/admin/feedback/waiting")
+      .then(okJson)
+      .then(function (d) {
+        feedbackWaiting = Number(d && d.waiting) || 0;
+      })
+      .catch(function () {
+        // No number is the honest failure: one shows only when we know somebody is waiting.
+        feedbackWaiting = 0;
+      })
+      .then(renderFeedbackCount);
+  }
+  window.AdminFeedbackCount = { refresh: refreshFeedbackCount };
 
   // Opening a section: keep what it was new since for this visit's row pills, then record the visit.
   function beginVisit(name) {
@@ -788,6 +827,7 @@
     // TASK-478: the section you open loses its pill at once; the rest are asked about afresh.
     currentView = name;
     refreshWhatsNew();
+    refreshFeedbackCount();
     beginVisit(name);
     renderNewPills();
     if (name === "overview") {
@@ -827,6 +867,8 @@
     else if (name === "invoices") loadInvoices();
     // Workshop drop-offs draws itself (assets/js/admin/drop-offs.js), read afresh each time it is opened.
     else if (name === "drop-offs") { if (window.AdminDropOffs) window.AdminDropOffs.open(); }
+    // Feedback draws itself (assets/js/admin/feedback.js), read afresh each time it is opened.
+    else if (name === "feedback") { if (window.AdminFeedback) window.AdminFeedback.open(); }
     else if (name === "team") loadTeam();
     else if (name === "account") loadAccount();
     else if (name === "notifications") loadPushSettings();
@@ -5036,6 +5078,9 @@
     "uniform.refunded": "recorded a uniform payment refunded",
     "welcome.sent": "sent a newsletter welcome email to {email} | sent a newsletter welcome email",
     "workshop_dropoff.removed": "removed a workshop drop-off",
+    "feedback.follow_up": "changed who from the feedback survey has been contacted",
+    "feedback.notes": "changed the notes about somebody from the feedback survey",
+    "feedback.quotable": "changed which feedback survey comments are kept as quotes",
   };
   // Every kind of record a line can be about, and the part of the admin it belongs to: the tiles.
   // test/unit/admin-audit-words.test.ts checks every entity the server writes about has a part.
@@ -5060,7 +5105,7 @@
     ["red_bag_list", "fill-red-bag"], ["red_bag_workshop", "fill-red-bag"],
     ["newsletter", "newsletter"], ["subscriber_list", "newsletter"], ["list_subscriber", "newsletter"],
     ["user", "team"],
-    ["analytics_settings", "website"], ["qr_code", "website"],
+    ["analytics_settings", "website"], ["qr_code", "website"], ["feedback_response", "website"],
   ];
   var AUDIT_PAGE = 50;
   var auditRows = [];
@@ -7316,10 +7361,16 @@
     });
     return c;
   }
+  // Every area but Feedback, the one no role carries: it is given to people by name.
+  function allButFeedback(perms) {
+    return perms.feedback === "none" && permCount(perms).edit === SECTIONS.length - 1;
+  }
   function teamOpens(u) {
-    if (!teamHasOwn(u)) return u.role === "admin" ? "Everything" : "The " + cap(u.role) + "'s usual access";
-    var c = permCount(completePermissions(u.permissions));
+    if (!teamHasOwn(u)) return u.role === "admin" ? "Everything except Feedback" : "The " + cap(u.role) + "'s usual access";
+    var own = completePermissions(u.permissions);
+    var c = permCount(own);
     if (c.edit === SECTIONS.length) return "Their own access: everything";
+    if (allButFeedback(own)) return "Their own access: everything except Feedback";
     return "Their own access: can change " + AdminKitPlural(c.edit, "area", "areas") + ", can look at " + c.view;
   }
   function AdminKitPlural(n, one, many) {
@@ -7332,14 +7383,15 @@
     SECTIONS.forEach(function (s) {
       (p[s] === "edit" ? edit : p[s] === "view" ? view : none).push(sectionLabel(s));
     });
-    if (!none.length && !view.length) return "Can open and change everything, including who is on the team.";
+    if (allButFeedback(p)) return "Can open and change everything, including who is on the team, except Feedback, which is given to people by name.";
     return (edit.length ? "Can change " + setList(edit) + ". " : "Cannot change anything. ") +
       (view.length ? "Can look at " + setList(view) + ". " : "") +
       (none.length ? "Cannot open " + setList(none) + "." : "");
   }
   function roleShort(role) {
-    var c = permCount(completePermissions(rolePresetPermissions(role)));
-    if (c.edit === SECTIONS.length) return "An Admin can open and change everything, including who is on the team.";
+    var p = completePermissions(rolePresetPermissions(role));
+    var c = permCount(p);
+    if (allButFeedback(p)) return "An Admin can open and change everything, including who is on the team, except Feedback.";
     return "A" + (role === "editor" ? "n Editor" : " " + cap(role)) + " can change " + AdminKitPlural(c.edit, "area", "areas") +
       ", look at " + c.view + " more, and cannot open " + c.none + ".";
   }
@@ -7751,6 +7803,7 @@
     analytics: "How many people visit the website, where from, and what they look at.",
     "red-bag": "The list of gifts on Fill a Red Bag. Edit includes publishing it to the live page.",
     elf: "Elf Detective School: children's first names and families' emails.",
+    feedback: "What people told us in the feedback survey, with names and contact details. No role gives this: each person is given it here.",
     team: "This screen: who can sign in, and what each person can open.",
   };
   function sectionLabel(section) {
@@ -7762,10 +7815,9 @@
     return navLinkWords(btn);
   }
   function navLinkWords(btn) {
-    // Without its New pill (TASK-478), which is not part of the section's name.
+    // Without its New pill (TASK-478) or Feedback's number, which are not part of the section's name.
     var copy = btn.cloneNode(true);
-    var pillIn = copy.querySelector(".admin-new-pill");
-    if (pillIn) pillIn.remove();
+    Array.prototype.forEach.call(copy.querySelectorAll(".admin-new-pill, .admin-nav-count"), function (mark) { mark.remove(); });
     return copy.textContent.trim();
   }
   // Each area's menu heading, and the other screens that ride on it, read from the menu itself.

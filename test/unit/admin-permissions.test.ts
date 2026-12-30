@@ -22,7 +22,7 @@ const OPERATIONAL_EDITOR_SECTIONS: Section[] = [
 ];
 
 describe("SECTIONS", () => {
-  it("lists exactly the 22 matrix sections", () => {
+  it("lists exactly the 24 matrix sections", () => {
     expect(SECTIONS).toEqual([
       "overview",
       "search",
@@ -46,9 +46,10 @@ describe("SECTIONS", () => {
       "analytics",
       "red-bag",
       "elf",
+      "feedback",
       "team",
     ]);
-    expect(SECTIONS).toHaveLength(23);
+    expect(SECTIONS).toHaveLength(24);
   });
 });
 
@@ -191,10 +192,11 @@ describe("can", () => {
 });
 
 describe("roleToPermissions", () => {
-  it("admin gets edit on every section, including team", () => {
+  // feedback is the one section given by name and never by role (29 December 2026).
+  it("admin gets edit on every section, including team, but not feedback", () => {
     const perms = roleToPermissions("admin");
     for (const section of SECTIONS) {
-      expect(perms[section]).toBe("edit");
+      expect(perms[section]).toBe(section === "feedback" ? "none" : "edit");
     }
   });
 
@@ -221,10 +223,10 @@ describe("roleToPermissions", () => {
     expect(can(perms, "team", "view")).toBe(false);
   });
 
-  it("viewer gets view on all sections except team, email-audit, business-supporters, analytics, red-bag and elf", () => {
+  it("viewer gets view on all sections except team, email-audit, business-supporters, analytics, red-bag, elf and feedback", () => {
     const perms = roleToPermissions("viewer");
     for (const section of SECTIONS) {
-      if (section === "team" || section === "email-audit" || section === "business-supporters" || section === "analytics" || section === "red-bag" || section === "elf") continue;
+      if (section === "team" || section === "email-audit" || section === "business-supporters" || section === "analytics" || section === "red-bag" || section === "elf" || section === "feedback") continue;
       expect(perms[section]).toBe("view");
     }
   });

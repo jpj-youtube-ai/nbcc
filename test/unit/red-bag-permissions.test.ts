@@ -73,10 +73,11 @@ describe("people whose access was saved before the section existed", () => {
     const viewer = roleToPermissions("viewer");
     for (const s of others) {
       // elf: Head Elf HQ (5 November 2026), locked down the same way.
-      const none = s === "team" || s === "email-audit" || s === "business-supporters" || s === "analytics" || s === "elf";
+      const none = s === "team" || s === "email-audit" || s === "business-supporters" || s === "analytics" || s === "elf" || s === "feedback";
       expect(viewer[s], s).toBe(none ? "none" : "view");
     }
-    for (const s of others) expect(roleToPermissions("admin")[s], s).toBe("edit");
+    // feedback: the one section no role carries (29 December 2026, feedback-permissions.test.ts).
+    for (const s of others) expect(roleToPermissions("admin")[s], s).toBe(s === "feedback" ? "none" : "edit");
   });
 });
 

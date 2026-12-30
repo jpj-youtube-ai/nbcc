@@ -108,10 +108,10 @@ describe("the closing date", () => {
 });
 
 describe("the migration", () => {
-  it("sorts last among the migrations, so production runs it", async () => {
+  it("sorts after the one before it, so production runs it", async () => {
     const { readdirSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const all = readdirSync(resolve(__dirname, "../../migrations")).filter((f) => f.endsWith(".js")).sort();
-    expect(all[all.length - 1]).toBe("1791200000510_feedback-survey.js");
+    expect(all[all.indexOf("1791200000510_feedback-survey.js") - 1]).toBe("1791200000500_workshop-dropoffs.js");
   });
 });

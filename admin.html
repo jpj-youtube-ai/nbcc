@@ -67,6 +67,11 @@
     <!-- Workshop drop-offs: its own section under Giving (assets/js/admin/drop-offs.js), gated on Donations. -->
     <link rel="stylesheet" href="/assets/css/admin-drop-offs.css" />
     <script defer src="/assets/js/admin/drop-offs.js"></script>
+    <!-- Feedback: the survey's answers (assets/js/admin/feedback.js), under Content. The survey's own
+         script comes first for the wording of its questions; it draws nothing here. -->
+    <link rel="stylesheet" href="/assets/css/admin-feedback.css" />
+    <script defer src="/assets/js/feedback.js"></script>
+    <script defer src="/assets/js/admin/feedback.js"></script>
     <!-- app.js is a classic script; bridge the ES-module gmail-reply.js helpers onto window
          so app.js (Contact form tab) can call them (2026-07-10 contact-inbox spec, Task 8). -->
     <script type="module">
@@ -201,6 +206,9 @@
                        (docs/superpowers/specs/2026-11-05-elf-admin-design.md). -->
                   <li><button class="admin-nav-link" type="button" data-view="elf">Elf Detective School</button></li>
                   <li><button class="admin-nav-link" type="button" data-view="contact">Contact form</button></li>
+                  <!-- Feedback: the survey's answers. Its own permission, "feedback", which no role carries: it is
+                       given to people by name (src/admin/permissions.ts). app.js adds how many are waiting. -->
+                  <li><button class="admin-nav-link" type="button" data-view="feedback">Feedback</button></li>
                   <li><button class="admin-nav-link" type="button" data-view="newsletter">Newsletter</button></li>
                   <li><button class="admin-nav-link" type="button" data-view="thank-you">Thank you</button></li>
                   <li><button class="admin-nav-link" type="button" data-view="outreach">Contact businesses</button></li>
@@ -2374,6 +2382,14 @@
               <h2 id="drop-offs-heading">Workshop drop-offs</h2>
               <p class="admin-view-intro">Everyone who left their details on the tablet in the Elves' Workshop, at nbcc.scot/workshop. They have each had a thank you email already. Press <b>Write a thank you letter</b> to send a proper one.</p>
               <div id="dropOffsAdmin"></div>
+            </section>
+
+            <!-- Feedback (docs/superpowers/specs/2026-12-29-feedback-admin-design.md): drawn into
+                 #feedbackAdmin by assets/js/admin/feedback.js from /api/admin/feedback. -->
+            <section class="admin-view ak" id="view-feedback" aria-labelledby="feedback-heading" hidden>
+              <h2 id="feedback-heading">Feedback</h2>
+              <p class="admin-view-intro">What people told us in the survey at nbcc.scot/feedback. Only people given this by name can see it.</p>
+              <div id="feedbackAdmin"></div>
             </section>
 
             <section class="admin-view" id="view-sleigh" aria-labelledby="sleigh-heading" hidden>

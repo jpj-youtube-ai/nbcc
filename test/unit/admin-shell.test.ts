@@ -98,6 +98,8 @@ describe("admin dashboard shell (REQ-066 · TASK-115)", () => {
       // Head Elf HQ: the Elf Detective School's own section (5 November 2026).
       "elf",
       "contact",
+      // The 2026 feedback survey's answers, given to people by name (29 December 2026).
+      "feedback",
       "newsletter",
       "thank-you",
       "outreach",

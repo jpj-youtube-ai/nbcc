@@ -60,6 +60,7 @@ import { adminQrRouter } from "./routes/admin-qr";
 import { qrCodesRouter } from "./routes/qr-codes";
 import { invoicesRouter } from "./routes/invoices";
 import { adminDropOffsRouter } from "./routes/admin-drop-offs";
+import { adminFeedbackRouter } from "./routes/admin-feedback";
 import { adminOverviewRouter } from "./routes/admin-overview";
 import { adminDonationSourcesRouter } from "./routes/admin-donation-sources";
 import { adminDonationDetailsRouter } from "./routes/admin-donation-details";
@@ -228,6 +229,8 @@ export function createApp() {
   app.use(invoicesRouter);
   // Admin > Giving > Workshop drop-offs.
   app.use(adminDropOffsRouter);
+  // Admin > Content > Feedback: the survey's answers.
+  app.use(adminFeedbackRouter);
   // The admin Overview's "Needs you" (TASK-508).
   app.use(adminOverviewRouter);
   // Fill a Red Bag against the Donate page, at the top of the admin's Donations screen.

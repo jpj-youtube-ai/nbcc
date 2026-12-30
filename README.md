@@ -1727,13 +1727,37 @@ to disagree or Not sure) with an optional comment that asks them not to name any
   `consent_source` `feedback`, with the usual welcome email), never linked to the response.
   **`GET /api/feedback/status`** gives `{ open }`; after 11:59pm on Friday 5th February 2027 (`CLOSES_AT`)
   the page shows the closed message instead of the form.
-- **Still to build:** the admin Feedback area (invitations, reminders, responses, summary, CSV,
-  follow ups, newsletter sign ups) and the A4 QR poster. The table already holds `may_quote`,
-  `quotable`, `here_all_year_follow_up`, `follow_up_status`, `follow_up_notes` and `invitation_id`
-  for them.
+- **Still to build:** invitations and reminders (`invitation_id` is there for them).
 
 Tests: `test/unit/feedback-page.test.ts`, `feedback-survey.test.ts`, `feedback-route.test.ts`, and
 `features/feedback.feature`.
+
+#### The answers (Admin > Content > Feedback)
+
+Design: `docs/superpowers/specs/2026-12-29-feedback-admin-design.md`. For the people given the
+`feedback` section by name. **It is the one section no role carries, admin included**
+(`roleToPermissions`, and its mirror in `app.js`): migration `1791200000520_permissions-feedback.js`
+gives it to two accounts, and anyone else only gets it from Team > Manage access, which the audit log
+records. The Admin preset button there leaves it on None.
+
+- **The screen:** `#view-feedback`, drawn by `assets/js/admin/feedback.js` (stylesheet
+  `admin-feedback.css`) from `GET /api/admin/feedback` (`src/routes/admin-feedback.ts`,
+  `src/db/feedback.ts`). Summary, To contact, Quotes and All answers, plus a spreadsheet made in the
+  browser (`AdminKit.downloadCsv`). The questions' wording comes from the survey's own script, which
+  the admin loads for `window.NbccSurvey`.
+- **Changes:** `PATCH /api/admin/feedback/:id` takes exactly one of `status` (`to_contact` or
+  `contacted`), `notes` (up to 2,000 characters) or `quotable`. An anonymous response can never be
+  given a status or notes, and only one whose sender said yes can be kept as a quote. Each change is
+  in `audit_log` with the change itself, without the person or the notes.
+- **The number in the menu:** `GET /api/admin/feedback/waiting` counts who is still to be contacted.
+  `app.js` shows it beside Feedback, on Content and on the phone's Menu button. No email or phone
+  notification is sent.
+- **Who said what:** the Summary and Quotes never show a name, an organisation or what somebody
+  typed for who they are.
+
+Tests: `test/unit/feedback-permissions.test.ts`, `admin-feedback-db.test.ts`,
+`admin-feedback-routes.test.ts`, `admin-feedback-js.test.ts`, `admin-feedback-menu.test.ts`, and
+`features/admin-feedback.feature`.
 
 ### Checkout contract (REQ-028)
 

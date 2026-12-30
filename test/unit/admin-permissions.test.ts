@@ -192,10 +192,11 @@ describe("can", () => {
 });
 
 describe("roleToPermissions", () => {
-  it("admin gets edit on every section, including team", () => {
+  // feedback is the one section given by name and never by role (29 December 2026).
+  it("admin gets edit on every section, including team, but not feedback", () => {
     const perms = roleToPermissions("admin");
     for (const section of SECTIONS) {
-      expect(perms[section]).toBe("edit");
+      expect(perms[section]).toBe(section === "feedback" ? "none" : "edit");
     }
   });
 

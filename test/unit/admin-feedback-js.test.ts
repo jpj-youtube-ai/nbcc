@@ -36,6 +36,7 @@ const ANON = (over: R = {}) =>
 let listing: R;
 let calls: { url: string; method: string; body: unknown }[];
 let answer: { ok: boolean; status: number; body: unknown };
+let hold: Promise<void> | null; // makes the next replies wait, to act while one is on its way
 let refreshCount: ReturnType<typeof vi.fn>;
 let downloads: { name: string; rows: unknown[][] }[];
 const flush = async () => {
@@ -49,11 +50,14 @@ const part = (key: string) => `[data-akpart-body="${key}"]`;
 async function open(rows: R[], over: R = {}) {
   listing = { responses: rows, newsletterSignups: 6, mayEdit: true, ...over };
   const s = screen_.initAdminFeedback(document, {
-    fetch: (url: string, init: { method?: string; body?: string } = {}) => {
+    fetch: async (url: string, init: { method?: string; body?: string } = {}) => {
       const method = init.method || "GET";
       calls.push({ url, method, body: init.body ? JSON.parse(init.body) : undefined });
-      if (method === "GET") return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(listing) });
-      return Promise.resolve({ ok: answer.ok, status: answer.status, json: () => Promise.resolve(answer.body) });
+      const reply = structuredClone(listing);
+      const { ok, status, body } = answer;
+      if (hold) await hold;
+      if (method === "GET") return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(reply) });
+      return Promise.resolve({ ok, status, json: () => Promise.resolve(body) });
     },
     sessionStorage: { getItem: () => "tok" },
     NbccSurvey: survey,
@@ -70,6 +74,7 @@ beforeEach(() => {
   document.body.innerHTML = '<section class="admin-view ak" id="view-feedback"><div id="feedbackAdmin"></div></section>';
   calls = [];
   downloads = [];
+  hold = null;
   answer = { ok: true, status: 200, body: { ok: true } };
   refreshCount = vi.fn();
 });
@@ -188,7 +193,7 @@ describe("To contact", () => {
     $('[data-fb-status="2"]').click();
     await flush();
     expect(calls[calls.length - 1]).toEqual({ url: "/api/admin/feedback/2", method: "PATCH", body: { status: "contacted" } });
-    expect($$(".fbk-person h4").map((h) => h.textContent)).toEqual(["Sam Example", "Robin Example"]);
+    expect($$(".fbk-person__name").map((h) => h.textContent)).toEqual(["Sam Example", "Robin Example"]);
     expect($('[data-fb-status="2"]').textContent).toBe("Put back on the list");
     expect($('[data-akpart="contact"]').textContent).toContain("1");
     expect(refreshCount).toHaveBeenCalled();
@@ -224,6 +229,107 @@ describe("To contact", () => {
     await open([ROBIN({ followUpNotes: "Rang Tuesday" })], { mayEdit: false });
     expect($("[data-fb-status], [data-fb-notes], [data-fb-save], [data-fb-keep]")).toBeNull();
     expect(words(part("contact"))).toContain("Rang Tuesday");
+  });
+});
+
+describe("while a change is still saving", () => {
+  let letGo: () => void;
+  const wait = () => { hold = new Promise<void>((r) => { letGo = r; }); };
+  const type = (id: number, text: string) => {
+    const box = $(`[data-fb-notes="${id}"]`) as HTMLTextAreaElement;
+    box.focus();
+    box.value = text;
+    box.setSelectionRange(text.length, text.length);
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const two = () => open([ROBIN(), ROBIN({ id: 5, name: "Sam Example" })]);
+
+  it("leaves whoever is typing where they are", async () => {
+    await two();
+    show("contact");
+    wait();
+    $('[data-fb-status="2"]').click();
+    type(5, "Ring af");
+    letGo();
+    await flush();
+    const at = document.activeElement as HTMLTextAreaElement;
+    expect(at.getAttribute("data-fb-notes")).toBe("5");
+    expect([at.value, at.selectionStart]).toEqual(["Ring af", 7]);
+  });
+
+  it("moves to whoever is next once somebody is ticked off, not to the card that went to the end", async () => {
+    await two();
+    show("contact");
+    $('[data-fb-status="2"]').focus();
+    $('[data-fb-status="2"]').click();
+    await flush();
+    expect(document.activeElement!.textContent).toBe("Sam Example");
+    expect($("[data-fb-live]").textContent).toBe("Robin Example is ticked off as contacted.");
+  });
+
+  it("keeps a button out of use until its own reply comes, whatever else finishes first", async () => {
+    await two();
+    show("contact");
+    wait();
+    $('[data-fb-status="2"]').click();
+    const first = letGo;
+    hold = null;
+    $('[data-fb-status="5"]').click();
+    await flush();
+    expect(($('[data-fb-status="2"]') as HTMLButtonElement).disabled).toBe(true);
+    first();
+    await flush();
+    expect(($('[data-fb-status="2"]') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("takes Saved away as soon as there is something new to save", async () => {
+    await two();
+    show("contact");
+    type(5, "Ring after six");
+    $('[data-fb-save="5"]').click();
+    await flush();
+    expect(words(part("contact"))).toContain("Saved.");
+    type(5, "Ring after seven");
+    expect(words(part("contact"))).not.toContain("Saved.");
+  });
+
+  it("reads the answers again when Feedback was reopened meanwhile, so nothing old is left showing", async () => {
+    const s = await two();
+    show("contact");
+    wait();
+    $('[data-fb-status="2"]').click();
+    const saved = letGo;
+    hold = null;
+    await s.open();
+    listing = { ...listing, responses: [ROBIN({ followUpStatus: "contacted" }), ROBIN({ id: 5, name: "Sam Example" })] };
+    saved();
+    await flush();
+    expect($('[data-fb-status="2"]').textContent).toBe("Put back on the list");
+  });
+});
+
+describe("signing out", () => {
+  it("clears everything off the page, and what was half typed", async () => {
+    const s = await open([ROBIN()]);
+    const box = $('[data-fb-notes="2"]') as HTMLTextAreaElement;
+    box.value = "Half typed";
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    s.reset();
+    expect(words()).toBe("");
+    await s.open();
+    expect(($('[data-fb-notes="2"]') as HTMLTextAreaElement).value).toBe("");
+  });
+
+  it("draws nothing from a reply that arrives afterwards", async () => {
+    const s = await open([ROBIN()]);
+    let letGo = () => undefined as void;
+    hold = new Promise<void>((r) => { letGo = r; });
+    const opening = s.open();
+    s.reset();
+    letGo();
+    await opening;
+    await flush();
+    expect(words()).toBe("");
   });
 });
 

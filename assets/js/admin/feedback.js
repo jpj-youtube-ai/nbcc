@@ -241,7 +241,7 @@
 
   function initAdminFeedback(doc, win) {
     var mount = doc.getElementById("feedbackAdmin");
-    if (!mount) return { open: function () { return Promise.resolve(); } };
+    if (!mount) return { open: function () { return Promise.resolve(); }, reset: function () {} };
     var survey = win.NbccSurvey;
     var kit = win.AdminKit;
 
@@ -254,6 +254,9 @@
     var folded = {}; // Summary parts the person has opened or closed
     var drafts = {}; // notes typed and not saved yet, by response
     var said = {}; // what to say beside a person: { text, kind }
+    var busy = {}; // responses with a change on its way
+    var reads = 0; // counts reads of the answers, so only the latest is drawn
+    var visit = 0; // counts sign outs, so nothing from before one is drawn after it
 
     function el(tag, attrs, kids) {
       var n = doc.createElement(tag);
@@ -354,7 +357,7 @@
       var table = el("table", { class: "admin-table ak-cards" }, [
         el("thead", {}, [el("tr", {}, [el("th", { scope: "col" }, [el("span", { class: "sr-only", text: "What we asked" })])].concat(item.heads.map(function (h) { return el("th", { scope: "col", text: h }); })))]),
         el("tbody", {}, item.rows.map(function (row) {
-          return el("tr", {}, [el("td", { class: "ak-cards__lead", text: row.label })].concat(row.counts.map(function (c) {
+          return el("tr", {}, [el("td", { class: "ak-cards__lead", role: "rowheader", text: row.label })].concat(row.counts.map(function (c) {
             return el("td", { class: c ? "" : "is-none", text: String(c) });
           })));
         })),
@@ -427,7 +430,7 @@
         return value ? [el("dt", { text: name }), el("dd", {}, [value])] : [];
       }
       return el("li", { class: "ak-card fbk-person" + (done ? " is-done" : "") }, [
-        el("h4", { class: "fbk-person__name", text: r.name || "No name given" }),
+        el("h3", { class: "fbk-person__name", tabindex: "-1", text: r.name || "No name given" }),
         el("p", { class: "fbk-person__who", text: [r.organisation, rolesOf(survey, r).join(", "), dayWords(r.answeredOn)].filter(Boolean).join(" · ") }),
         el("p", { class: "fbk-marks" }, [
           done ? el("span", { class: "ak-mark ak-mark--ok", text: "Contacted" }) : el("span", { class: "ak-mark ak-mark--wait", text: "Waiting" }),
@@ -445,10 +448,10 @@
           notesBox(r, note),
         ]) : null,
         data.mayEdit ? el("div", { class: "ak-actions" }, [
-          el("button", { class: "admin-btn" + (done ? " ak-btn--plain" : ""), type: "button", "data-fb-status": r.id, text: done ? "Put back on the list" : "Tick off as contacted" }),
-          el("button", { class: "admin-btn ak-btn--plain", type: "button", "data-fb-save": r.id, text: "Save notes" }),
+          el("button", { class: "admin-btn" + (done ? " ak-btn--plain" : ""), type: "button", "data-fb-status": r.id, disabled: !!busy[r.id], text: done ? "Put back on the list" : "Tick off as contacted" }),
+          el("button", { class: "admin-btn ak-btn--plain", type: "button", "data-fb-save": r.id, disabled: !!busy[r.id], text: "Save notes" }),
         ]) : null,
-        s ? status(s.text, s.kind) : null,
+        s ? el("p", { class: "admin-action-status is-" + s.kind, text: s.text }) : null,
       ]);
     }
     function notesBox(r, note) {
@@ -493,9 +496,9 @@
         }).concat([
           el("p", { class: "fbk-person__who", text: rolesOf(survey, r).join(", ") }),
           data.mayEdit
-            ? el("div", { class: "ak-actions" }, [el("button", { class: "admin-btn" + (r.quotable ? "" : " ak-btn--plain"), type: "button", "data-fb-keep": r.id, "aria-pressed": String(r.quotable), text: r.quotable ? "Kept" : "Keep this one" })])
+            ? el("div", { class: "ak-actions" }, [el("button", { class: "admin-btn" + (r.quotable ? "" : " ak-btn--plain"), type: "button", "data-fb-keep": r.id, disabled: !!busy[r.id], "aria-pressed": String(r.quotable), text: r.quotable ? "Kept" : "Keep this one" })])
             : r.quotable ? el("p", { class: "fbk-marks" }, [el("span", { class: "ak-mark ak-mark--ok", text: "Kept" })]) : null,
-          s ? status(s.text, s.kind) : null,
+          s ? el("p", { class: "admin-action-status is-" + s.kind, text: s.text }) : null,
         ]));
       })));
       body("quotes").replaceChildren.apply(body("quotes"), kids.filter(Boolean));
@@ -508,7 +511,7 @@
         pairs = pairs.filter(function (p) { return p[1]; });
         if (!pairs.length) return;
         out.push(el("section", { class: "fbk-full" }, [
-          el("h4", { class: "fbk-full__title", text: title }),
+          el("h3", { class: "fbk-full__title", text: title }),
           el("dl", { class: "fbk-answers" }, pairs.reduce(function (kids, p) { return kids.concat([el("dt", { text: p[0] }), el("dd", { text: p[1] })]); }, [])),
         ]));
       }
@@ -569,7 +572,7 @@
         })),
       ].concat(names.map(function (n) {
         return el("div", { class: "ak-part fbk-part", "data-akpart-body": n[0], role: "region", "aria-label": n[1], hidden: true });
-      })));
+      }), [el("p", { class: "sr-only", role: "status", "data-fb-live": true })]));
       drawSummary();
       drawContact();
       drawQuotes();
@@ -578,40 +581,105 @@
       parts = kit.wireParts(mount, { start: was || "summary" });
     }
 
+    /** Reads every answer afresh and draws it. A later read, or signing out, makes an earlier one moot. */
     function load() {
-      mount.replaceChildren(status(WORDS.loading));
+      reads += 1;
+      var mine = reads;
       return api(API)
         .then(function (d) {
+          if (mine !== reads) return;
           data = d;
-          said = {};
           draw();
         })
         .catch(function (err) {
-          mount.replaceChildren(status((err && err.message) || WORDS.failed, "error"));
+          if (mine === reads) mount.replaceChildren(status((err && err.message) || WORDS.failed, "error"));
         });
     }
+    function open() {
+      said = {};
+      mount.replaceChildren(status(WORDS.loading));
+      return load();
+    }
+    /** Signing out: nothing of the last person's is left for the next one to sign in on this page. */
+    function reset() {
+      reads += 1;
+      visit += 1;
+      data = parts = null;
+      role = "";
+      kept = "all";
+      shown = PAGE;
+      openIds = {};
+      folded = {};
+      drafts = {};
+      said = {};
+      busy = {};
+      mount.replaceChildren();
+    }
 
-    /** Saves one change to one response, then puts it on the screen. key: where to say how it went. */
-    function save(id, change, key, redraw, apply) {
+    /** Redraws a part. Somebody typing notes in it stays where they are, in the box they were in. */
+    function redrawn(redraw) {
+      var at = doc.activeElement;
+      var id = at && mount.contains(at) ? at.getAttribute("data-fb-notes") : null;
+      var from = id && at.selectionStart;
+      var to = id && at.selectionEnd;
+      redraw();
+      var box = id && mount.querySelector('[data-fb-notes="' + id + '"]');
+      if (!box) return;
+      box.focus({ preventScroll: true });
+      box.setSelectionRange(from, to);
+    }
+    function announce(text) {
+      var live = mount.querySelector("[data-fb-live]");
+      if (live) live.textContent = text;
+    }
+
+    /**
+     * Saves one change to one response, then puts it on the screen. opts: key, where to say how it
+     * went; button, the attribute of the button pressed; redraw, the part it is in; apply, the change
+     * made here; says, what a screen reader hears; next, where to go when it worked.
+     */
+    function save(id, change, opts) {
       var r = byId(id);
-      if (!r) return;
-      // A second press while the first is on its way would send it twice.
-      Array.prototype.forEach.call(mount.querySelectorAll('[data-fb-status="' + id + '"],[data-fb-save="' + id + '"],[data-fb-keep="' + id + '"]'), function (b) { b.disabled = true; });
-      var focus = Object.keys(change)[0] === "status" ? "status" : Object.keys(change)[0] === "notes" ? "save" : "keep";
+      if (!r || busy[id]) return;
+      // A second press while the first is on its way would send it twice. Kept here and not only on the
+      // buttons, so that somebody else's save finishing cannot bring them back early.
+      busy[id] = true;
+      setBusy(id);
+      var here = visit;
+      var read = reads;
+      var ok = false;
       api(API + "/" + encodeURIComponent(id), change)
         .then(function () {
-          delete said[key];
-          apply(r);
+          ok = true;
         })
         .catch(function (err) {
-          said[key] = { text: (err && err.message) || WORDS.saveFailed, kind: "error" };
+          if (here === visit) said[opts.key] = { text: (err && err.message) || WORDS.saveFailed, kind: "error" };
         })
         .then(function () {
-          redraw();
+          if (here !== visit) return null; // signed out meanwhile
+          delete busy[id];
+          if (ok) {
+            delete said[opts.key];
+            opts.apply(r);
+          }
+          // Reopened meanwhile: what is on the way or on screen may be from before this change.
+          if (read !== reads) return load();
+          var at = doc.activeElement;
+          var free = !at || at === doc.body || at.getAttribute(opts.button) === String(id);
+          redrawn(opts.redraw);
           drawCounts();
-          var again = mount.querySelector("[data-fb-" + focus + '="' + id + '"]');
-          if (again && !again.closest("[hidden]")) again.focus({ preventScroll: true });
+          announce(ok ? opts.says : said[opts.key].text);
+          if (free) {
+            var to = (ok && opts.next && opts.next()) || mount.querySelector("[" + opts.button + '="' + id + '"]');
+            if (to && !to.closest("[hidden]")) to.focus();
+          }
+          return null;
         });
+    }
+    function setBusy(id) {
+      Array.prototype.forEach.call(mount.querySelectorAll('[data-fb-status="' + id + '"],[data-fb-save="' + id + '"],[data-fb-keep="' + id + '"]'), function (b) {
+        b.disabled = !!busy[id];
+      });
     }
 
     mount.addEventListener("click", function (ev) {
@@ -623,23 +691,37 @@
       } else if (b.hasAttribute("data-fb-status")) {
         id = b.getAttribute("data-fb-status");
         var to = byId(id).followUpStatus === "contacted" ? "to_contact" : "contacted";
-        save(id, { status: to }, id, drawContact, function (r) {
-          r.followUpStatus = to;
-          if (win.AdminFeedbackCount) win.AdminFeedbackCount.refresh();
+        var name = byId(id).name || "That person";
+        save(id, { status: to }, {
+          key: id, button: "data-fb-status", redraw: drawContact,
+          says: name + (to === "contacted" ? " is ticked off as contacted." : " is back on the list."),
+          apply: function (r) {
+            r.followUpStatus = to;
+            if (win.AdminFeedbackCount) win.AdminFeedbackCount.refresh();
+          },
+          // Their card has moved, so go to whoever is waiting next: to the name, not to a button.
+          next: function () { return mount.querySelector(".fbk-person__name"); },
         });
       } else if (b.hasAttribute("data-fb-save")) {
         id = b.getAttribute("data-fb-save");
         var note = (has(drafts, id) ? drafts[id] : byId(id).followUpNotes || "").trim();
-        save(id, { notes: note }, id, drawContact, function (r) {
-          r.followUpNotes = note || null;
-          // Typing that went on while it was saving is kept, still unsaved.
-          if ((drafts[id] || "").trim() === note) delete drafts[id];
-          said[id] = { text: "Saved.", kind: "ok" };
+        save(id, { notes: note }, {
+          key: id, button: "data-fb-save", redraw: drawContact, says: "Notes saved.",
+          apply: function (r) {
+            r.followUpNotes = note || null;
+            // Typing that went on while it was saving is kept, still unsaved.
+            if (has(drafts, id) && drafts[id].trim() !== note) return;
+            delete drafts[id];
+            said[id] = { text: "Saved.", kind: "ok" };
+          },
         });
       } else if (b.hasAttribute("data-fb-keep")) {
         id = b.getAttribute("data-fb-keep");
         var keep = !byId(id).quotable;
-        save(id, { quotable: keep }, "q" + id, drawQuotes, function (r) { r.quotable = keep; });
+        save(id, { quotable: keep }, {
+          key: "q" + id, button: "data-fb-keep", redraw: drawQuotes, says: keep ? "Kept." : "No longer kept.",
+          apply: function (r) { r.quotable = keep; },
+        });
       } else if (b.hasAttribute("data-fb-kept")) {
         kept = b.getAttribute("data-fb-kept");
         drawQuotes();
@@ -662,7 +744,13 @@
     });
     mount.addEventListener("input", function (ev) {
       var id = ev.target && ev.target.getAttribute ? ev.target.getAttribute("data-fb-notes") : null;
-      if (id) drafts[id] = ev.target.value;
+      if (!id) return;
+      drafts[id] = ev.target.value;
+      if (!said[id]) return;
+      // "Saved." is no longer true once there is something new to save.
+      delete said[id];
+      var old = ev.target.closest(".fbk-person").querySelector(".admin-action-status");
+      if (old) old.remove();
     });
     mount.addEventListener("change", function (ev) {
       var where = ev.target && ev.target.getAttribute ? ev.target.getAttribute("data-fb-role") : null;
@@ -680,7 +768,7 @@
       if (sec && ev.target.isConnected) folded[sec] = ev.target.open;
     }, true);
 
-    return { open: load };
+    return { open: open, reset: reset };
   }
 
   if (typeof module !== "undefined" && module.exports) {

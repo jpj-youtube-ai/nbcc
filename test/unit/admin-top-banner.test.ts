@@ -51,6 +51,8 @@ const BEFORE: ReadonlyArray<readonly [string, string, string]> = [
   ["ball", "", "Festive Ball"],
   ["elf", "", "Elf Detective School"],
   ["contact", "", "Contact form"],
+  // The feedback survey's answers: added since the banner, by its own permission.
+  ["feedback", "", "Feedback"],
   ["newsletter", "", "Newsletter"],
   ["thank-you", "", "Thank you"],
   ["outreach", "", "Contact businesses"],
@@ -64,7 +66,7 @@ const BEFORE: ReadonlyArray<readonly [string, string, string]> = [
 const GROUPS: ReadonlyArray<readonly [string, string, string, readonly string[]]> = [
   ["monitor", "Monitor", "adminNavMonitor", ["overview", "search", "notifications"]],
   ["giving", "Giving", "adminNavGiving", ["donations", "invoices", "drop-offs", "red-bag", "sleigh", "claims", "gasds", "subscriptions", "fulfilments", "monthly"]],
-  ["content", "Content", "adminNavContent", ["stories", "ticker", "get-involved", "ball", "elf", "contact", "newsletter", "thank-you", "outreach"]],
+  ["content", "Content", "adminNavContent", ["stories", "ticker", "get-involved", "ball", "elf", "contact", "feedback", "newsletter", "thank-you", "outreach"]],
   ["governance", "Governance", "adminNavGovernance", ["audit", "email-audit"]],
   ["admin", "Admin", "adminNavAdmin", ["analytics", "site", "qr", "team"]],
 ];

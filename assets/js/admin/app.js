@@ -203,6 +203,7 @@
     frKindReset();
     // Nothing of the last person's searches is left for the next one to sign in.
     if (typeof searchReset === "function") searchReset();
+    if (window.AdminFeedback && window.AdminFeedback.reset) window.AdminFeedback.reset();
     el("appView").hidden = true;
     el("loginView").hidden = false;
     var email = el("adminEmail");
@@ -7360,10 +7361,16 @@
     });
     return c;
   }
+  // Every area but Feedback, the one no role carries: it is given to people by name.
+  function allButFeedback(perms) {
+    return perms.feedback === "none" && permCount(perms).edit === SECTIONS.length - 1;
+  }
   function teamOpens(u) {
-    if (!teamHasOwn(u)) return u.role === "admin" ? "Everything" : "The " + cap(u.role) + "'s usual access";
-    var c = permCount(completePermissions(u.permissions));
+    if (!teamHasOwn(u)) return u.role === "admin" ? "Everything except Feedback" : "The " + cap(u.role) + "'s usual access";
+    var own = completePermissions(u.permissions);
+    var c = permCount(own);
     if (c.edit === SECTIONS.length) return "Their own access: everything";
+    if (allButFeedback(own)) return "Their own access: everything except Feedback";
     return "Their own access: can change " + AdminKitPlural(c.edit, "area", "areas") + ", can look at " + c.view;
   }
   function AdminKitPlural(n, one, many) {
@@ -7376,14 +7383,15 @@
     SECTIONS.forEach(function (s) {
       (p[s] === "edit" ? edit : p[s] === "view" ? view : none).push(sectionLabel(s));
     });
-    if (!none.length && !view.length) return "Can open and change everything, including who is on the team.";
+    if (allButFeedback(p)) return "Can open and change everything, including who is on the team, except Feedback, which is given to people by name.";
     return (edit.length ? "Can change " + setList(edit) + ". " : "Cannot change anything. ") +
       (view.length ? "Can look at " + setList(view) + ". " : "") +
       (none.length ? "Cannot open " + setList(none) + "." : "");
   }
   function roleShort(role) {
-    var c = permCount(completePermissions(rolePresetPermissions(role)));
-    if (c.edit === SECTIONS.length) return "An Admin can open and change everything, including who is on the team.";
+    var p = completePermissions(rolePresetPermissions(role));
+    var c = permCount(p);
+    if (allButFeedback(p)) return "An Admin can open and change everything, including who is on the team, except Feedback.";
     return "A" + (role === "editor" ? "n Editor" : " " + cap(role)) + " can change " + AdminKitPlural(c.edit, "area", "areas") +
       ", look at " + c.view + " more, and cannot open " + c.none + ".";
   }

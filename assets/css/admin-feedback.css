@@ -46,7 +46,8 @@
 #view-feedback .fbk-words { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
 #view-feedback .fbk-words li { max-width: 100%; padding: 4px 12px; border: 2px solid var(--ov-rule); border-radius: 999px; background: var(--ov-warm); overflow-wrap: anywhere; }
 
-#view-feedback .fbk-comments > summary { display: flex; align-items: center; min-height: 44px; color: var(--ov-maroon); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+/* Left as the browser lays it out, so it keeps its own arrow. The padding makes it a full thumb high. */
+#view-feedback .fbk-comments > summary { padding: 10px 0; line-height: 24px; color: var(--ov-maroon); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 #view-feedback .fbk-said { display: grid; gap: 10px; margin: 6px 0 0; padding: 0; list-style: none; }
 #view-feedback .fbk-said li { padding: 10px 14px; border-radius: 12px; background: var(--ov-warm); line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 

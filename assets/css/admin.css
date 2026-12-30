@@ -203,7 +203,7 @@
 .admin-new-pill{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--holly);color:var(--cream);font-size:.7rem;font-weight:700;letter-spacing:.02em;line-height:1.5;vertical-align:1px;white-space:nowrap}
 .admin-nav-toggle .admin-new-pill{margin-right:auto}
 /* Feedback: how many people are waiting to be contacted. Crimson, as an unanswered enquiry is. */
-.admin-nav-count{display:inline-block;min-width:1.5rem;margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--crimson);color:var(--cream);font-size:.72rem;font-weight:700;line-height:1.5;text-align:center;font-variant-numeric:tabular-nums;vertical-align:1px;white-space:nowrap}
+.admin-nav-count{display:inline-block;min-width:1.5rem;margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--crimson);color:var(--cream);font-size:.72rem;font-weight:700;line-height:1.5;text-align:center;font-variant-numeric:tabular-nums;vertical-align:1px}
 .admin-nav-grouphead .admin-nav-count{margin-left:0}
 .admin-nav-toggle .admin-new-pill:has(+ .admin-nav-count){margin-right:0}
 .admin-nav-toggle .admin-nav-count{margin:0 auto 0 0}

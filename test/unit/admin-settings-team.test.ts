@@ -312,7 +312,7 @@ describe("Team: a card a person", () => {
     await openTeam();
     expect(text(card(3))).toContain("(you)");
     expect(text(card(7))).not.toContain("(you)");
-    expect(text(card(3))).toContain("Everything");
+    expect(text(card(3))).toContain("Everything except Feedback");
     expect(text(card(7))).toContain("The Editor's usual access");
     const edits = Object.values(ROWANS).filter((l) => l === "edit").length;
     const looks = Object.values(ROWANS).filter((l) => l === "view").length;
@@ -322,7 +322,8 @@ describe("Team: a card a person", () => {
   it("explains the three roles from their own defaults", async () => {
     await openTeam();
     const roles = text(el("teamRolesBody"));
-    expect(roles).toContain("Admin. Can open and change everything");
+    // Feedback is the one area no role carries (29 December 2026), so "everything" says so.
+    expect(roles).toContain("Admin. Can open and change everything, including who is on the team, except Feedback, which is given to people by name.");
     expect(roles).toContain("Viewer.");
     expect(roles).toContain("Cannot open");
     expect(text(el("teamInviteRoleSays"))).toContain("An Editor can change");

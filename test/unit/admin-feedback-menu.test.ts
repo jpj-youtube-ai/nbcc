@@ -21,6 +21,7 @@ let permissions: PermissionMap;
 let waiting: number | "fails";
 let asked: string[];
 let opened: ReturnType<typeof vi.fn>;
+let cleared: ReturnType<typeof vi.fn>;
 const settle = async () => {
   for (let i = 0; i < 12; i += 1) await new Promise((r) => setTimeout(r, 0));
 };
@@ -42,7 +43,8 @@ beforeEach(() => {
   opened = vi.fn();
   const w = window as unknown as Record<string, unknown>;
   w.AdminHelpers = helpers;
-  w.AdminFeedback = { open: opened };
+  cleared = vi.fn();
+  w.AdminFeedback = { open: opened, reset: cleared };
   w.scrollTo = () => undefined;
   globalThis.fetch = vi.fn(async (url: string) => {
     asked.push(String(url));
@@ -102,6 +104,16 @@ describe("opening Feedback", () => {
     await settle();
     expect(document.getElementById("view-feedback")!.hidden).toBe(false);
     expect(opened).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes the answers off the page on signing out", async () => {
+    await open();
+    link().click();
+    await settle();
+    cleared.mockClear();
+    (document.getElementById("logoutBtn") as HTMLElement).click();
+    await settle();
+    expect(cleared).toHaveBeenCalled();
   });
 
   it("loads its script after the kit and the survey's questions", () => {

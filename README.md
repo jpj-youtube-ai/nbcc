@@ -1742,9 +1742,18 @@ records. The Admin preset button there leaves it on None.
 
 - **The screen:** `#view-feedback`, drawn by `assets/js/admin/feedback.js` (stylesheet
   `admin-feedback.css`) from `GET /api/admin/feedback` (`src/routes/admin-feedback.ts`,
-  `src/db/feedback.ts`). Summary, To contact, Quotes and All answers, plus a spreadsheet made in the
+  `src/db/feedback.ts`). Summary, To contact, Quotes and Each answer, plus a spreadsheet made in the
   browser (`AdminKit.downloadCsv`). The questions' wording comes from the survey's own script, which
   the admin loads for `window.NbccSurvey`.
+- **Each answer (TASK-660):** one response at a time, in full, like the Individual tab of Google
+  Forms (`docs/superpowers/specs/2027-01-01-feedback-each-answer-design.md`). Previous, Next, "Response
+  7 of 43", a Jump to list, and the left and right arrow keys outside a field. It shows who they are
+  (roles, their own words, the date, how they heard, contact details and whether we may quote them),
+  then every question of the survey in its own order and wording, with "No answer" where they skipped
+  one; a part meant for other roles, with nothing answered in it, says "Not asked". Named people's
+  follow up shows read only, with "Open in To contact" for an editor. Filters: kind of person (shared
+  with the Summary), named or anonymous, how they heard, wants to be contacted, and a search of name
+  and organisation, with a count of what matches. The newsletter tick is never shown per person.
 - **Changes:** `PATCH /api/admin/feedback/:id` takes exactly one of `status` (`to_contact` or
   `contacted`), `notes` (up to 2,000 characters) or `quotable`. An anonymous response can never be
   given a status or notes, and only one whose sender said yes can be kept as a quote. Each change is
@@ -1756,8 +1765,9 @@ records. The Admin preset button there leaves it on None.
   typed for who they are.
 
 Tests: `test/unit/feedback-permissions.test.ts`, `admin-feedback-db.test.ts`,
-`admin-feedback-routes.test.ts`, `admin-feedback-js.test.ts`, `admin-feedback-menu.test.ts`, and
-`features/admin-feedback.feature`.
+`admin-feedback-routes.test.ts`, `admin-feedback-js.test.ts`, `admin-feedback-menu.test.ts`,
+`admin-feedback-each.test.ts`, `admin-feedback-contract.test.ts` (the real handler's answer on the
+screen), and `features/admin-feedback.feature`.
 
 ### Checkout contract (REQ-028)
 

@@ -17,7 +17,7 @@ Admin > Content > Feedback, for Jaimie and Jon only. Four parts:
    the end and can be put back.
 3. **Quotes.** Only comments from people who said yes to being quoted, never with a name, an
    organisation or their own words for who they are. A star keeps the ones worth using.
-4. **All answers.** Each response in full, newest first.
+4. **All answers.** Each response in full, newest first. (Replaced by **Each answer** in TASK-660: see `2027-01-01-feedback-each-answer-design.md`.)
 
 A **Download a spreadsheet** button gives every response as one row, made in the browser from what
 is already on the screen, with cells that would run as formulas made safe.

@@ -24,7 +24,7 @@ const PILLARS: Array<[string, string]> = [
   ],
   ["Red Bags Full of Joy", "Thoughtful gifts. Dignity. Comfort. Moments of joy."],
   [
-    "7,657 delivered in 2025",
+    "4,888 went out in 2026",
     "Real impact. Real children, young people and vulnerable adults. Real difference.",
   ],
 ];

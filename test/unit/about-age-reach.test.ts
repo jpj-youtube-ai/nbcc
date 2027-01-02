@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// TASK-025 (REQ-017): about.html's 2025 "age-reach" figures — a maroon band
-// presenting eight age-band counts as a semantic <dl> that total exactly 7,657.
+// TASK-025 (REQ-017): about.html's 2026 "age-reach" figures — a maroon band
+// presenting eight age-band counts as a semantic <dl> that total exactly 4,888.
 // Cream-on-maroon tints only (no tan/holly body text), numbers in Playfair, no
 // <img>. Parsed with jsdom; mirrors about-team.test.ts.
 
@@ -18,14 +18,14 @@ const norm = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").tr
 // The eight bands, in order, exactly as REQ-017 specifies — ranges written with
 // "to"/"18+"/words per the no-dash copy rule (REQ-031).
 const BANDS: Array<[string, number]> = [
-  ["0 to 12 months", 182],
-  ["1 to 3 years", 762],
-  ["4 to 7 years", 1663],
-  ["8 to 11 years", 1990],
-  ["12 to 15 years", 1719],
-  ["16 to 17 years", 587],
-  ["18+", 528],
-  ["Unknown", 226],
+  ["0 to 12 months", 157],
+  ["1 to 3 years", 384],
+  ["4 to 7 years", 1114],
+  ["8 to 11 years", 1301],
+  ["12 to 15 years", 1136],
+  ["16 to 17 years", 342],
+  ["18+", 391],
+  ["Unknown", 63],
 ];
 
 describe("about age-reach figures (REQ-017)", () => {
@@ -63,11 +63,11 @@ describe("about age-reach figures (REQ-017)", () => {
     expect(nums).toEqual(BANDS.map(([, n]) => n.toLocaleString("en-US")));
   });
 
-  it("the eight numbers parse and sum to exactly 7,657", () => {
+  it("the eight numbers parse and sum to exactly 4,888", () => {
     const total = entries
       .map((e) => Number(norm(e.querySelector(".val")?.textContent).replace(/,/g, "")))
       .reduce((sum, n) => sum + n, 0);
-    expect(total).toBe(7657);
+    expect(total).toBe(4888);
   });
 
   it("writes the visible copy without dashes (REQ-031)", () => {

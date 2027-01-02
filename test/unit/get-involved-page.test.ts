@@ -67,7 +67,7 @@ describe("the order of the page", () => {
     };
     const steps = [
       "What can",
-      "7,657",
+      "4,888",
       "Raise money your way, and we will help.",
       "Upcoming events and fundraisers",
       "Coming as a business, school or group?",
@@ -100,9 +100,9 @@ describe("the order of the page", () => {
 });
 
 describe("the top", () => {
-  it("has the 7,657 line in the charity's own words", () => {
+  it("has the 4,888 line in the charity's own words", () => {
     expect(text(doc().querySelector(".proof"))).toBe(
-      "Last Christmas, 7,657 children, young people and vulnerable adults woke up to a Red Bag Full of Joy. None of it happens without people like you.",
+      "Last Christmas, 4,888 children, young people and vulnerable adults woke up to a Red Bag Full of Joy. None of it happens without people like you.",
     );
   });
 

@@ -849,6 +849,11 @@ Below the story, the `section.meet-team` ("Meet the Volunteers", named by its
 
 Token-only colours; `.reveal` reused. Verified by `test/unit/about-team.test.ts`.
 
+**2026 figures (TASK-661, 2 January 2027):** the site now says 4,888 Red Bags Full of Joy "went out" (never
+"delivered") to children, young people and vulnerable adults in 2026. This replaces the 2025 figures quoted
+in the notes here. Town shares on About are of the 4,825 bags with a known town, not of 4,888; Glasgow (one
+prison referral) is left out of the top 10. `ball.html` keeps its old figures on purpose.
+
 ### About age-reach figures (REQ-017)
 
 Below the team, a maroon band (`ABOUT AGE-REACH FIGURES` CSS block,

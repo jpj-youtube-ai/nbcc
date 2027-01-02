@@ -23,7 +23,7 @@ describe("closing CTA strip (REQ-013)", () => {
   it("Home has the closing CTA with the exact headline and Donate now -> /donate", () => {
     const cta = home.querySelector("section.closing-cta");
     expect(cta).not.toBeNull();
-    expect(norm(cta?.querySelector("h2")?.textContent)).toBe("Help us reach even more in 2026");
+    expect(norm(cta?.querySelector("h2")?.textContent)).toBe("Help us reach even more people in 2027");
     const btn = cta?.querySelector("a.btn.btn-primary");
     expect(btn?.getAttribute("href")).toBe("/donate");
     expect(norm(btn?.textContent)).toContain("Donate now");
@@ -34,7 +34,7 @@ describe("closing CTA strip (REQ-013)", () => {
     expect(cta).not.toBeNull();
     const headline = norm(cta?.querySelector("h2")?.textContent);
     expect(headline.length).toBeGreaterThan(0);
-    expect(headline).not.toBe("Help us reach even more in 2026");
+    expect(headline).not.toBe("Help us reach even more people in 2027");
     const btn = cta?.querySelector("a.btn.btn-primary");
     expect(btn?.getAttribute("href")).toBe("/donate");
     expect(norm(btn?.textContent)).toContain("Donate now");

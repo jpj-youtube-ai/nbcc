@@ -160,7 +160,7 @@ export function buildThankYouLetterPage(d: ThankYouLetterPageData): string {
           <p>On behalf of everyone at the Night Before Christmas Campaign, thank you. Your generosity means children, young people and vulnerable adults across South West Scotland will know they have not been forgotten this Christmas.</p>
           ${giftCallout(d)}
           ${personal}
-          <p>Donations like yours become Red Bags Full of Joy: thoughtful presents that bring dignity, comfort and a moment of joy. In 2026, 4,888 of them went out across South West Scotland, and the need grows every year.</p>
+          <p>Donations like yours become Red Bags Full of Joy: thoughtful presents that bring dignity, comfort and a moment of joy. In 2026, 4,888 of them went out across South West Scotland, and every one reached someone who needed to know they had not been forgotten.</p>
           <p>We are volunteer led and here all year round, not just at Christmas. If you would like to fundraise, volunteer, or ask a question, reply to this letter or call the number below.</p>
         </div>
         <div class="signoff">

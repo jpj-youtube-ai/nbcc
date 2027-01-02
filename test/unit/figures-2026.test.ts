@@ -19,4 +19,15 @@ describe("the 2026 figures (TASK-661)", () => {
     const stale = FILES.filter((f) => /7,?657/.test(readFileSync(resolve(ROOT, f), "utf8")));
     expect(stale).toEqual([]);
   });
+
+  // TASK-662: the campaign did not grow in 2026, so the letter makes no claim that it grows every
+  // year. The email, the printable letter and the admin's preview of it say the same thing.
+  it("the thank you letter makes no claim about growing every year, in all three places", () => {
+    const letterFiles = ["src/thank-you/letter.ts", "src/thank-you/letter-page.ts", "admin.html"];
+    for (const f of letterFiles) {
+      const text = readFileSync(resolve(ROOT, f), "utf8");
+      expect(text, f).not.toMatch(/need grows every year|every year more people are counting on us/);
+      expect(text, f).toContain("every one reached someone who needed to know they had not been forgotten.");
+    }
+  });
 });

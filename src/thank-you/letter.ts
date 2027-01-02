@@ -97,7 +97,7 @@ export function buildThankYouEmailText(v: ThankYouLetterView): string {
   lines.push("");
   if (v.personalMessage) lines.push(v.personalMessage, "");
   lines.push(
-    "Donations like yours help provide Red Bags Full of Joy, thoughtful presents that carry warmth, dignity and a moment of real joy on Christmas morning. In 2026, 4,888 of them went out across South West Scotland, and every year more people are counting on us.",
+    "Donations like yours help provide Red Bags Full of Joy, thoughtful presents that carry warmth, dignity and a moment of real joy on Christmas morning. In 2026, 4,888 of them went out across South West Scotland, and every one reached someone who needed to know they had not been forgotten.",
     "",
     "We are volunteer led, and we are here all year round, not only at Christmas. If you would ever like to fundraise, volunteer, or simply say hello, reply to this letter or call the number below. We would love to hear from you.",
     "",
@@ -180,7 +180,7 @@ export function buildThankYouEmailHtml(v: ThankYouLetterView): string {
       ${bodyP("On behalf of every volunteer at the Night Before Christmas Campaign, thank you. Your kindness means that children, young people and vulnerable adults across South West Scotland will know they have not been forgotten this Christmas, and that someone out there believes they matter.")}
       ${giftCallout(v)}
       ${personal}
-      ${bodyP("Donations like yours help provide Red Bags Full of Joy, thoughtful presents that carry warmth, dignity and a moment of real joy on Christmas morning. In 2026, 4,888 of them went out across South West Scotland, and every year more people are counting on us.")}
+      ${bodyP("Donations like yours help provide Red Bags Full of Joy, thoughtful presents that carry warmth, dignity and a moment of real joy on Christmas morning. In 2026, 4,888 of them went out across South West Scotland, and every one reached someone who needed to know they had not been forgotten.")}
       ${bodyP("We are volunteer led, and we are here all year round, not only at Christmas. If you would ever like to fundraise, volunteer, or simply say hello, reply to this letter or call the number below. We would love to hear from you.")}
       <div style="margin-top:18px">
         <p style="color:${SLATE};font-family:${BODY};font-size:14px;margin:0">With warmest thanks,</p>

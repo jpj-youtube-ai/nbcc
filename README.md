@@ -854,6 +854,12 @@ Token-only colours; `.reveal` reused. Verified by `test/unit/about-team.test.ts`
 in the notes here. Town shares on About are of the 4,825 bags with a known town, not of 4,888; Glasgow (one
 prison referral) is left out of the top 10. `ball.html` keeps its old figures on purpose.
 
+**The thank you letter's ending (TASK-662, 2 January 2027):** the campaign did not grow in 2026, so the
+letter no longer says "the need grows every year" or "every year more people are counting on us". The email
+(`src/thank-you/letter.ts`), the printable letter (`src/thank-you/letter-page.ts`) and the admin's preview
+(`admin.html`) all end "...went out across South West Scotland, and every one reached someone who needed to know
+they had not been forgotten." `test/unit/figures-2026.test.ts` holds the three together.
+
 ### About age-reach figures (REQ-017)
 
 Below the team, a maroon band (`ABOUT AGE-REACH FIGURES` CSS block,

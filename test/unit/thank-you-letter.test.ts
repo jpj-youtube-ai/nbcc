@@ -104,7 +104,7 @@ describe("thank-you letter (REQ-069 · TASK-163)", () => {
       expect(html).toContain("The Elves' Workshop");
       expect(html).toContain("One random act of kindness at a time.");
       expect(html).toContain("nbcc.scot/donate");
-      expect(html).toContain("7,657"); // the impact stat paragraph
+      expect(html).toContain("4,888"); // the impact stat paragraph
     });
 
     it("sets the signature in the script font stack, not the heading font", () => {

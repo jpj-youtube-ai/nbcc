@@ -260,7 +260,7 @@ export function renderSleighPage(o: SleighPageInput): string {
     '<h2 class="sl-h2" id="slWhoTitle">Who’s behind the sleigh?</h2>' +
     `<p class="sl-who__big">${escapeHtml(ABOUT_NBCC_SHORT)}</p>` +
     '<ul class="sl-facts">' +
-    '<li><b>7,657</b><span>red bags in 2025</span></li>' +
+    '<li><b>4,888</b><span>red bags in 2026</span></li>' +
     "<li><b>All year</b><span>school clothing and crisis support</span></li>" +
     "<li><b>Volunteers</b><span>on every sleigh night</span></li>" +
     "</ul>" +

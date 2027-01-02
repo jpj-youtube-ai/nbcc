@@ -203,11 +203,36 @@ describe("Each answer: going from one to the next", () => {
     expect($("[data-fb-live]").textContent).toBe("Response 2 of 3");
   });
 
-  it("keeps Next in use after pressing it, so it can be pressed again", async () => {
+  // Changed on purpose (coordinator, PR #785): a response is long, so pressing Previous or Next now
+  // goes to the top of the next one, with focus on its heading, rather than staying on the button.
+  it("goes to the top of the new response, with focus on its heading, when Next is pressed", async () => {
     await three();
-    $("[data-fb-next]").focus();
-    $("[data-fb-next]").click();
-    expect(document.activeElement!.hasAttribute("data-fb-next")).toBe(true);
+    const scrolled: Element[] = [];
+    const was = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element, opts?: unknown) { scrolled.push(this); expect(opts).toEqual({ block: "start" }); };
+    try {
+      $("[data-fb-next]").focus();
+      $("[data-fb-next]").click();
+      expect(document.activeElement!.hasAttribute("data-fb-pos")).toBe(true);
+      expect(document.activeElement!.textContent).toBe("Response 2 of 3");
+      expect(scrolled.at(-1)!.hasAttribute("data-fb-pos")).toBe(true);
+    } finally {
+      Element.prototype.scrollIntoView = was;
+    }
+  });
+
+  it("has Previous and Next at the foot of the response too, which move and go to the top", async () => {
+    await three();
+    const foot = () => $(`${EACH} [data-fb-foot]`);
+    expect(said(`${EACH} [data-fb-foot]`)).toContain("Response 1 of 3");
+    (foot().querySelector("[data-fb-next]") as HTMLElement).click();
+    expect(pos()).toBe("Response 2 of 3");
+    expect(document.activeElement).toBe($("[data-fb-pos]"));
+    expect(said(`${EACH} [data-fb-foot]`)).toContain("Response 2 of 3");
+    (foot().querySelector("[data-fb-prev]") as HTMLElement).click();
+    expect(pos()).toBe("Response 1 of 3");
+    expect(document.activeElement).toBe($("[data-fb-pos]"));
+    expect((foot().querySelector("[data-fb-prev]") as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("jumps to any response, each listed by name or Anonymous and the date", async () => {

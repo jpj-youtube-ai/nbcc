@@ -16,8 +16,10 @@ or their follow up.
 
 - **The top line:** Previous, "Response 7 of 43", Next, and a Jump to list of every response in the
   current filter (name or Anonymous, and the date). The left and right arrow keys move too, while the
-  part is showing and focus is not in a field or on the bar of parts. Whoever presses Next stays on it
-  to press again; a screen reader hears where they are.
+  part is showing and focus is not in a field or on the bar of parts. The same Previous, "Response N
+  of M" and Next sit at the foot of the response too. Pressing either pair goes straight (no smooth
+  scroll) to the top of the new response, with focus on its heading; a screen reader hears where
+  they are.
 - **The response in full**, growing the page (nothing scrolls inside a box):
   - Who they are: name (or Anonymous), organisation, their roles, their own words for who they are,
     when they answered, how they heard ("Not known" when the link had no source), email, phone, how

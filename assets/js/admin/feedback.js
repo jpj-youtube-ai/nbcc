@@ -662,24 +662,30 @@
           el("button", { class: "admin-btn ak-btn--plain", type: "button", "data-fb-next": true, disabled: i === list.length - 1, text: "Next" }),
           el("div", { class: "ak-field fbk-jump" }, [el("label", { for: "fbkJump", text: "Jump to" }), jump]),
         ]),
-        el("article", { class: "ak-card fbk-one", "aria-label": "Response " + (i + 1) + ": " + who(r) }, response(r))
+        el("article", { class: "ak-card fbk-one", "aria-label": "Response " + (i + 1) + ": " + who(r) }, response(r)),
+        // The same again at the foot: a response is long, and somebody who has read to the end goes on from there.
+        el("div", { class: "fbk-nav fbk-nav--foot", "data-fb-foot": true }, [
+          el("button", { class: "admin-btn ak-btn--plain", type: "button", "data-fb-prev": true, disabled: i === 0, text: "Previous" }),
+          el("p", { class: "fbk-nav__pos", text: "Response " + (i + 1) + " of " + list.length }),
+          el("button", { class: "admin-btn ak-btn--plain", type: "button", "data-fb-next": true, disabled: i === list.length - 1, text: "Next" }),
+        ])
       );
     }
-    /** Goes to the response before or after. Whoever pressed Previous or Next stays on it to press again. */
-    function move(step) {
+    /** Goes to the response before or after. From a button (at the top or the foot), the page goes to
+     *  the top of the new response, at once rather than smoothly, with focus on its heading. */
+    function move(step, pressed) {
       var list = matching();
       var i = indexIn(list);
       if (i < 0 || i + step < 0 || i + step >= list.length) return;
       var box = mount.querySelector("[data-fb-each]");
       var was = doc.activeElement;
       var inBox = !!(was && box.contains(was));
-      var stay = inBox && ["data-fb-prev", "data-fb-next"].filter(function (a) { return was.hasAttribute(a); })[0];
       at = list[i + step].id;
       drawEach();
       announce("Response " + (i + step + 1) + " of " + list.length);
-      if (!inBox) return;
-      var to = stay && mount.querySelector("[" + stay + "]");
-      (to && !to.disabled ? to : mount.querySelector("[data-fb-pos]")).focus({ preventScroll: true });
+      var heading = mount.querySelector("[data-fb-pos]");
+      if (pressed && heading.scrollIntoView) heading.scrollIntoView({ block: "start" });
+      if (pressed || inBox) heading.focus({ preventScroll: true });
     }
     function drawAnswers() {
       body("answers").replaceChildren(filters(), el("p", { class: "fbk-matches", "data-fb-matches": true }), el("div", { class: "fbk-each", "data-fb-each": true }));
@@ -868,7 +874,7 @@
           b.textContent = ok ? "Copied" : "Could not copy. Select the words instead.";
         });
       } else if (b.hasAttribute("data-fb-prev") || b.hasAttribute("data-fb-next")) {
-        move(b.hasAttribute("data-fb-next") ? 1 : -1);
+        move(b.hasAttribute("data-fb-next") ? 1 : -1, true);
       } else if (b.hasAttribute("data-fb-tocontact")) {
         id = b.getAttribute("data-fb-tocontact");
         parts.show("contact", true);

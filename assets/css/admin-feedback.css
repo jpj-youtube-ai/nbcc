@@ -83,6 +83,9 @@
 #view-feedback .fbk-nav .admin-btn { min-width: 7.5rem; }
 #view-feedback .fbk-nav__pos { flex: none; margin: 0; align-self: center; font-family: var(--ov-head); font-size: 1.1rem; font-weight: 800; line-height: 1.2; color: var(--ov-ink); font-variant-numeric: tabular-nums; }
 #view-feedback .fbk-jump { flex: 1 1 16rem; max-width: 30rem; }
+#view-feedback .fbk-nav--foot { align-items: center; }
+/* Clear of the pinned bar of parts and the top bar, as the kit does for .ak-part. */
+#view-feedback .fbk-nav__pos { scroll-margin-top: 148px; }
 #view-feedback .fbk-one { display: grid; gap: 0; min-width: 0; }
 #view-feedback .fbk-one .fbk-full { min-width: 0; padding: 18px 0; }
 #view-feedback .fbk-one .fbk-full:first-child { padding-top: 0; }
@@ -100,6 +103,7 @@
   #view-feedback .fbk-bar, #view-feedback .fbk-pair .fbk-bar { grid-template-columns: minmax(0, 1fr) 4.6rem; }
   #view-feedback .fbk-bar__label { grid-column: 1 / -1; }
   #view-feedback .fbk-person .ak-facts a { padding: 12px 0; }
+  #view-feedback .fbk-nav__pos { scroll-margin-top: 88px; }
 }
 @media (max-width: 600px) {
   /* Where it is first, on its own line, then Previous and Next side by side under the thumb. */

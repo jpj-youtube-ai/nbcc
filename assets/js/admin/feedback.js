@@ -2,7 +2,8 @@
  * Design: docs/superpowers/specs/2026-12-29-feedback-admin-design.md.
  *
  * For the people given the "feedback" section by name (Jaimie and Jon). Four parts: Summary, To
- * contact, Quotes and All answers, with a spreadsheet to download. Everything is worked out here from
+ * contact, Quotes and Each answer (one response in full at a time, with filters: TASK-660,
+ * docs/superpowers/specs/2027-01-01-feedback-each-answer-design.md), with a spreadsheet to download. Everything is worked out here from
  * one read of every response, so the numbers always agree with the answers under them.
  *
  * The questions' wording is the survey's own (window.NbccSurvey, from assets/js/feedback.js), so the
@@ -19,7 +20,6 @@
 
   var TOKEN_KEY = "nbcc_admin_token";
   var API = "/api/admin/feedback";
-  var PAGE = 25;
   var WORDS = {
     loading: "Loading…",
     failed: "The survey answers could not load. Please try again.",
@@ -27,6 +27,9 @@
     signedOut: "Your session has ended. Please sign in again.",
     none: "Nobody has answered the survey yet. Answers show here as soon as somebody sends them.",
     visited: "Did you visit the Elves' Workshop at Annbank Village Hall this year?",
+    noAnswer: "No answer",
+    notAsked: "Not asked. This part was for other people.",
+    noMatch: "No responses match these filters.",
   };
   // Asked on the page itself (feedback.html) rather than in the survey's script; a test holds the two together.
   var TALK_HOW = { workshop: "In person at the Elves' Workshop", phone: "Phone", meet: "Google Meet", email: "Email" };
@@ -51,12 +54,17 @@
     return survey.SECTIONS.map(function (s) {
       var qs = s.qs.filter(function (q) { return q.t !== "note" && q.t !== "signup"; });
       if (s.id === "visit") qs = [{ id: "visited", t: "radio", label: WORDS.visited, opts: [["yes", "Yes"], ["no", "No"]] }].concat(qs);
-      return { id: s.id, title: s.title, qs: qs };
+      return { id: s.id, title: s.title, role: s.role || null, qs: qs };
     });
   }
 
   function scoreOf(v) {
     return typeof v === "number" && v >= 1 && v <= 5 ? v : null;
+  }
+  /** A score with its end label, as the Summary's bars word it: "5 (Brilliant)", "3". */
+  function scoreLabel(q, s) {
+    var end = s === 5 ? q.ends[1] : s === 1 ? q.ends[0] : "";
+    return end ? " (" + end + ")" : "";
   }
   function comment(r, id) {
     var v = (r.answers || {})[id];
@@ -112,8 +120,7 @@
       out.n = scores.length;
       out.average = scores.length ? Math.round((scores.reduce(function (a, b) { return a + b; }, 0) / scores.length) * 10) / 10 : null;
       out.bars = [5, 4, 3, 2, 1].map(function (s) {
-        var end = s === 5 ? q.ends[1] : s === 1 ? q.ends[0] : "";
-        return { label: s + (end ? " (" + end + ")" : ""), count: scores.filter(function (x) { return x === s; }).length };
+        return { label: s + scoreLabel(q, s), count: scores.filter(function (x) { return x === s; }).length };
       });
       if (q.na) out.na = { label: q.na, count: rows.filter(function (r) { return (r.answers || {})[q.id] === 0; }).length };
     } else if (q.t === "three") {
@@ -174,6 +181,44 @@
       });
     });
     return out;
+  }
+
+  /** May we quote them: the quote question's own answer where it was kept, else what was saved. The
+   *  survey saves only whether they said yes, so a No there may also be a question left blank. */
+  function quoteWords(r) {
+    var v = (r.answers || {}).quote;
+    if (v === "yes" || v === "no") return v === "yes" ? "Yes" : "No";
+    if (typeof r.mayQuote !== "boolean") return null;
+    return r.mayQuote ? "Yes" : "No, or left blank";
+  }
+  /** Whether a part was for this person: a part for certain roles is shown only to those who ticked one. */
+  function forThem(part, r) {
+    return !part.role || part.role.some(function (id) { return (r.roles || []).indexOf(id) !== -1; });
+  }
+  /** One question in one response: its words and the answer in words (null when skipped). A grid has a
+   *  row each instead. */
+  function eachAnswer(survey, q, r) {
+    var a = r.answers || {};
+    if (q.t === "grid") {
+      return { label: q.label, rows: q.rows.map(function (row) { return { label: row[1], value: wordsOf(q.opts, a[q.id + "_" + row[0]]) }; }) };
+    }
+    if (q.id === "quote") return { label: q.label, value: quoteWords(r) };
+    if (q.t === "scale" && scoreOf(a[q.id])) return { label: q.label, value: a[q.id] + " out of 5" + scoreLabel(q, a[q.id]) };
+    return { label: q.label, value: answerWords(survey, q, r) };
+  }
+  /** Every part of the survey for one response, every question in order with its follow-on comment. A
+   *  part that was for other people, with nothing answered in it, says so instead of listing it. */
+  function inFull(survey, r) {
+    return partsOf(survey).map(function (p) {
+      var items = [];
+      p.qs.forEach(function (q) {
+        items.push(eachAnswer(survey, q, r));
+        if (q.more) items.push({ label: q.more.label, value: comment(r, q.more.id) });
+      });
+      var any = items.some(function (i) { return i.rows ? i.rows.some(function (x) { return x.value; }) : i.value; });
+      var asked = forThem(p, r) || !!any;
+      return { id: p.id, title: p.title, notAsked: !asked, items: asked ? items : [] };
+    });
   }
 
   /** The columns the questions make: a heading, and how to read it from a response. */
@@ -247,10 +292,10 @@
 
     var data = null;
     var parts = null; // the bar of parts, once drawn
-    var role = ""; // the kind of person the Summary and All answers are narrowed to
+    var role = ""; // the kind of person the Summary and Each answer are narrowed to
     var kept = "all";
-    var shown = PAGE;
-    var openIds = {}; // responses opened in All answers
+    var filt = blank(); // Each answer's other filters
+    var at = null; // the response Each answer is showing, by id
     var folded = {}; // Summary parts the person has opened or closed
     var drafts = {}; // notes typed and not saved yet, by response
     var said = {}; // what to say beside a person: { text, kind }
@@ -312,6 +357,23 @@
     }
     function empty(text) {
       return el("p", { class: "admin-empty", text: text });
+    }
+    function blank() {
+      return { who: "", src: "", wants: false, search: "" };
+    }
+    function filtering() {
+      return !!(role || filt.who || filt.src || filt.wants || filt.search.trim());
+    }
+    /** The responses Each answer goes through: narrowed to a kind of person, then by its own filters. */
+    function matching() {
+      var q = filt.search.trim().toLowerCase();
+      return narrowed().filter(function (r) {
+        if (filt.who === "named" && r.anonymous) return false;
+        if (filt.who === "anonymous" && !r.anonymous) return false;
+        if (filt.src === "none" ? has(SOURCES, r.src) : filt.src && r.src !== filt.src) return false;
+        if (filt.wants && (r.anonymous || !r.followUpStatus)) return false;
+        return !q || [r.name, r.organisation].join(" ").toLowerCase().indexOf(q) !== -1;
+      });
     }
 
     // ---- The parts each screen is made of ----
@@ -429,7 +491,7 @@
       function fact(name, value) {
         return value ? [el("dt", { text: name }), el("dd", {}, [value])] : [];
       }
-      return el("li", { class: "ak-card fbk-person" + (done ? " is-done" : "") }, [
+      return el("li", { class: "ak-card fbk-person" + (done ? " is-done" : ""), "data-fb-person": r.id }, [
         el("h3", { class: "fbk-person__name", tabindex: "-1", text: r.name || "No name given" }),
         el("p", { class: "fbk-person__who", text: [r.organisation, rolesOf(survey, r).join(", "), dayWords(r.answeredOn)].filter(Boolean).join(" · ") }),
         el("p", { class: "fbk-marks" }, [
@@ -504,50 +566,130 @@
       body("quotes").replaceChildren.apply(body("quotes"), kids.filter(Boolean));
     }
 
-    // ---- All answers ----
-    function fullAnswer(r) {
-      var out = [];
-      function facts(title, pairs) {
-        pairs = pairs.filter(function (p) { return p[1]; });
-        if (!pairs.length) return;
-        out.push(el("section", { class: "fbk-full" }, [
-          el("h3", { class: "fbk-full__title", text: title }),
-          el("dl", { class: "fbk-answers" }, pairs.reduce(function (kids, p) { return kids.concat([el("dt", { text: p[0] }), el("dd", { text: p[1] })]); }, [])),
-        ]));
-      }
-      facts("Who they are", [
-        ["In their words", r.roleOther], ["Organisation", r.organisation], ["Email", r.email], ["Phone", r.phone],
-        ["How they like to talk", mapWords(TALK_HOW, r.talkHow).join(" or ")], ["When they like to talk", mapWords(TALK_WHEN, r.talkWhen).join(" or ")],
-        ["May we quote them?", yes(r.mayQuote)],
+    // ---- Each answer: one response in full at a time, like the Individual tab of Google Forms ----
+    function choice(attr, id, label, options, value) {
+      var attrs = { id: id };
+      attrs[attr] = true;
+      var pick = el("select", attrs, options.map(function (o) { return el("option", { value: o[0], text: o[1] }); }));
+      pick.value = value;
+      return el("div", { class: "ak-field" }, [el("label", { for: id, text: label }), pick]);
+    }
+    function filters() {
+      var search = el("input", { id: "fbkSearch", type: "search", "data-fb-search": true, autocomplete: "off", spellcheck: "false" });
+      search.value = filt.search;
+      var wants = el("input", { type: "checkbox", "data-fb-wants": true });
+      wants.checked = filt.wants;
+      return el("div", { class: "fbk-filters", role: "group", "aria-label": "Which responses to go through" }, [
+        rolePicker("answers"),
+        choice("data-fb-who", "fbkWho", "Named or anonymous", [["", "Both"], ["named", "Named"], ["anonymous", "Anonymous"]], filt.who),
+        choice("data-fb-src", "fbkSrc", "How they heard", [["", "Any way"]].concat(Object.keys(SOURCES).map(function (k) { return [k, SOURCES[k]]; }), [["none", "Not known"]]), filt.src),
+        el("div", { class: "ak-field" }, [el("label", { for: "fbkSearch", text: "Search names and organisations" }), search]),
+        el("label", { class: "fbk-check" }, [wants, "Wants to be contacted"]),
       ]);
-      partsOf(survey).forEach(function (p) {
-        var pairs = [];
-        p.qs.forEach(function (q) {
-          if (q.t === "grid") q.rows.forEach(function (row) { pairs.push([row[1], wordsOf(q.opts, (r.answers || {})[q.id + "_" + row[0]])]); });
-          else if (q.id !== "quote") pairs.push([q.label, answerWords(survey, q, r)]);
-          if (q.more) pairs.push([q.more.label, comment(r, q.more.id)]);
-        });
-        facts(p.title, pairs);
+    }
+    function who(r) {
+      return r.anonymous ? "Anonymous" : r.name || "No name given";
+    }
+    /** A list of questions and answers. An answer left out reads "No answer", quieter than the rest. */
+    function answers(pairs) {
+      return el("dl", { class: "fbk-answers" }, pairs.reduce(function (kids, p) {
+        var none = p[1] === null || p[1] === undefined || p[1] === "";
+        return kids.concat([el("dt", { text: p[0] }), none ? el("dd", { class: "fbk-none", text: p[2] || WORDS.noAnswer }) : el("dd", {}, [p[1]])]);
+      }, []));
+    }
+    function part(title, kids, attrs) {
+      return el("section", Object.assign({ class: "fbk-full" }, attrs || {}), [el("h4", { class: "fbk-full__title", text: title })].concat(kids));
+    }
+    function response(r) {
+      var facts = [["Name", who(r)]];
+      if (!r.anonymous) facts.push(["Organisation", r.organisation]);
+      facts.push(["Who they are", rolesOf(survey, r).join(", ")]);
+      if (r.roleOther || (r.roles || []).indexOf("other") !== -1) facts.push(["In their own words", r.roleOther]);
+      facts.push(["Answered on", dayWords(r.answeredOn)], ["How they heard", has(SOURCES, r.src) ? SOURCES[r.src] : "Not known"]);
+      if (!r.anonymous) {
+        facts.push(
+          ["Email", r.email && el("a", { href: "mailto:" + r.email, text: r.email })],
+          ["Phone", r.phone && el("a", { href: "tel:" + r.phone.replace(/[^\d+]/g, ""), text: r.phone })],
+          ["How they like to talk", mapWords(TALK_HOW, r.talkHow).join(" or ")],
+          ["When they like to talk", mapWords(TALK_WHEN, r.talkWhen).join(" or ")]
+        );
+      }
+      facts.push(["May we quote them?", quoteWords(r)]);
+      var out = [part("Who they are", [answers(facts)])];
+      inFull(survey, r).forEach(function (p) {
+        out.push(part(p.title, [p.notAsked ? el("p", { class: "fbk-none", text: WORDS.notAsked }) : answers(p.items.map(function (i) {
+          return [i.label, i.rows ? answers(i.rows.map(function (x) { return [x.label, x.value]; })) : i.value];
+        }))]));
       });
+      // Anonymous answers have no follow up, by design: nobody can get back to them.
+      if (!r.anonymous && r.followUpStatus) {
+        var done = r.followUpStatus === "contacted";
+        out.push(part("Their follow up", [
+          el("p", { class: "fbk-marks" }, [done ? el("span", { class: "ak-mark ak-mark--ok", text: "Contacted" }) : el("span", { class: "ak-mark ak-mark--wait", text: "Waiting" })]),
+          answers([["Asked about HERE ALL YEAR", yes(r.hereAllYearFollowUp)], ["Our notes", r.followUpNotes, "No notes yet"]]),
+          data.mayEdit ? el("button", { class: "admin-link", type: "button", "data-fb-tocontact": r.id, text: "Open in To contact" }) : null,
+        ], { "data-fb-followup": true }));
+      }
       return out;
     }
+    function indexIn(list) {
+      for (var i = 0; i < list.length; i += 1) if (String(list[i].id) === String(at)) return i;
+      return -1;
+    }
+    /** Draws the response Each answer is on, or the first that matches when that one no longer does. */
+    function drawEach() {
+      var box = mount.querySelector("[data-fb-each]");
+      if (!box) return;
+      var list = matching();
+      var all = data.responses.length;
+      mount.querySelector("[data-fb-matches]").textContent = filtering() ? list.length + " of " + all + " match" : "All " + all + " responses";
+      if (!list.length) {
+        at = null;
+        box.replaceChildren(empty(WORDS.noMatch), el("div", { class: "ak-actions" }, [el("button", { class: "admin-btn ak-btn--plain", type: "button", "data-fb-clear": true, text: "Clear the filters" })]));
+        return;
+      }
+      var i = Math.max(0, indexIn(list));
+      var r = list[i];
+      at = r.id;
+      var jump = el("select", { id: "fbkJump", "data-fb-jump": true }, list.map(function (x) {
+        return el("option", { value: String(x.id), text: who(x) + ", " + dayWords(x.answeredOn) });
+      }));
+      jump.value = String(r.id);
+      box.replaceChildren(
+        el("div", { class: "fbk-nav" }, [
+          el("button", { class: "admin-btn ak-btn--plain", type: "button", "data-fb-prev": true, disabled: i === 0, text: "Previous" }),
+          el("h3", { class: "fbk-nav__pos", tabindex: "-1", "data-fb-pos": true, text: "Response " + (i + 1) + " of " + list.length }),
+          el("button", { class: "admin-btn ak-btn--plain", type: "button", "data-fb-next": true, disabled: i === list.length - 1, text: "Next" }),
+          el("div", { class: "ak-field fbk-jump" }, [el("label", { for: "fbkJump", text: "Jump to" }), jump]),
+        ]),
+        el("article", { class: "ak-card fbk-one", "aria-label": "Response " + (i + 1) + ": " + who(r) }, response(r)),
+        // The same again at the foot: a response is long, and somebody who has read to the end goes on from there.
+        el("div", { class: "fbk-nav fbk-nav--foot", "data-fb-foot": true }, [
+          el("button", { class: "admin-btn ak-btn--plain", type: "button", "data-fb-prev": true, disabled: i === 0, text: "Previous" }),
+          el("p", { class: "fbk-nav__pos", text: "Response " + (i + 1) + " of " + list.length }),
+          el("button", { class: "admin-btn ak-btn--plain", type: "button", "data-fb-next": true, disabled: i === list.length - 1, text: "Next" }),
+        ])
+      );
+    }
+    /** Goes to the response before or after. From a button (at the top or the foot), the page goes to
+     *  the top of the new response, at once rather than smoothly, with focus on its heading. */
+    function move(step, pressed) {
+      var list = matching();
+      var i = indexIn(list);
+      if (i < 0 || i + step < 0 || i + step >= list.length) return;
+      var box = mount.querySelector("[data-fb-each]");
+      var was = doc.activeElement;
+      var inBox = !!(was && box.contains(was));
+      at = list[i + step].id;
+      drawEach();
+      announce("Response " + (i + step + 1) + " of " + list.length);
+      var heading = mount.querySelector("[data-fb-pos]");
+      if (pressed && heading.scrollIntoView) heading.scrollIntoView({ block: "start" });
+      if (pressed || inBox) heading.focus({ preventScroll: true });
+    }
     function drawAnswers() {
-      var rows = narrowed();
-      var kids = [rolePicker("answers"), el("ul", { class: "ak-list" }, rows.slice(0, shown).map(function (r) {
-        var isOpen = !!openIds[r.id];
-        return el("li", { class: "ak-item" + (isOpen ? " is-open" : "") }, [
-          el("button", { class: "ak-item__face", type: "button", "data-fb-open": r.id, "aria-expanded": String(isOpen), "aria-controls": "fbkFull-" + r.id }, [
-            el("span", { class: "ak-item__main" }, [
-              el("span", { class: "ak-item__name", text: r.anonymous ? "Anonymous" : r.name || "No name given" }),
-              el("span", { class: "ak-item__meta", text: rolesOf(survey, r).concat([dayWords(r.answeredOn)], has(SOURCES, r.src) ? [SOURCES[r.src]] : []).join(" · ") }),
-            ]),
-            el("span", { class: "ak-item__chev", "aria-hidden": "true" }),
-          ]),
-          el("div", { class: "ak-item__more", id: "fbkFull-" + r.id, hidden: !isOpen }, isOpen ? fullAnswer(r) : []),
-        ]);
-      }))];
-      if (rows.length > shown) kids.push(el("div", { class: "ak-actions fbk-more" }, [el("button", { class: "admin-btn ak-btn--plain", type: "button", "data-fb-more": true, text: "Show " + Math.min(PAGE, rows.length - shown) + " more" })]));
-      body("answers").replaceChildren.apply(body("answers"), kids);
+      body("answers").replaceChildren(filters(), el("p", { class: "fbk-matches", "data-fb-matches": true }), el("div", { class: "fbk-each", "data-fb-each": true }));
+      drawEach();
     }
 
     function drawCounts() {
@@ -560,7 +702,7 @@
         return;
       }
       var was = parts ? parts.current() : null;
-      var names = [["summary", "Summary"], ["contact", "To contact"], ["quotes", "Quotes"], ["answers", "All answers"]];
+      var names = [["summary", "Summary"], ["contact", "To contact"], ["quotes", "Quotes"], ["answers", "Each answer"]];
       mount.replaceChildren.apply(mount, [
         tiles(),
         el("div", { class: "ak-actions fbk-top" }, [
@@ -607,8 +749,8 @@
       data = parts = null;
       role = "";
       kept = "all";
-      shown = PAGE;
-      openIds = {};
+      filt = blank();
+      at = null;
       folded = {};
       drafts = {};
       said = {};
@@ -667,6 +809,7 @@
           var at = doc.activeElement;
           var free = !at || at === doc.body || at.getAttribute(opts.button) === String(id);
           redrawn(opts.redraw);
+          drawEach(); // its follow up and notes, read only, come from the same response
           drawCounts();
           announce(ok ? opts.says : said[opts.key].text);
           if (free) {
@@ -730,19 +873,28 @@
         kit.copyText(b.parentNode.querySelector("blockquote").textContent, win).then(function (ok) {
           b.textContent = ok ? "Copied" : "Could not copy. Select the words instead.";
         });
-      } else if (b.hasAttribute("data-fb-open")) {
-        id = b.getAttribute("data-fb-open");
-        openIds[id] = !openIds[id];
+      } else if (b.hasAttribute("data-fb-prev") || b.hasAttribute("data-fb-next")) {
+        move(b.hasAttribute("data-fb-next") ? 1 : -1, true);
+      } else if (b.hasAttribute("data-fb-tocontact")) {
+        id = b.getAttribute("data-fb-tocontact");
+        parts.show("contact", true);
+        var card = mount.querySelector('[data-fb-person="' + id + '"] .fbk-person__name');
+        if (card) card.focus();
+      } else if (b.hasAttribute("data-fb-clear")) {
+        filt = blank();
+        role = "";
+        drawSummary();
         drawAnswers();
-        mount.querySelector('[data-fb-open="' + id + '"]').focus({ preventScroll: true });
-      } else if (b.hasAttribute("data-fb-more")) {
-        var next = shown;
-        shown += PAGE;
-        drawAnswers();
-        mount.querySelectorAll("[data-fb-open]")[next].focus({ preventScroll: true });
+        mount.querySelector("[data-fb-search]").focus({ preventScroll: true });
       }
     });
     mount.addEventListener("input", function (ev) {
+      if (ev.target && ev.target.hasAttribute && ev.target.hasAttribute("data-fb-search")) {
+        // Only the response and the count are drawn again, so the box keeps its place and its caret.
+        filt.search = ev.target.value;
+        drawEach();
+        return;
+      }
       var id = ev.target && ev.target.getAttribute ? ev.target.getAttribute("data-fb-notes") : null;
       if (!id) return;
       drafts[id] = ev.target.value;
@@ -753,10 +905,25 @@
       if (old) old.remove();
     });
     mount.addEventListener("change", function (ev) {
-      var where = ev.target && ev.target.getAttribute ? ev.target.getAttribute("data-fb-role") : null;
+      var t = ev.target && ev.target.getAttribute ? ev.target : null;
+      if (!t) return;
+      if (t.hasAttribute("data-fb-who") || t.hasAttribute("data-fb-src") || t.hasAttribute("data-fb-wants")) {
+        if (t.hasAttribute("data-fb-who")) filt.who = t.value;
+        else if (t.hasAttribute("data-fb-src")) filt.src = t.value;
+        else filt.wants = t.checked;
+        drawEach();
+        return;
+      }
+      if (t.hasAttribute("data-fb-jump")) {
+        at = t.value;
+        drawEach();
+        mount.querySelector("[data-fb-jump]").focus({ preventScroll: true });
+        announce(mount.querySelector("[data-fb-pos]").textContent);
+        return;
+      }
+      var where = t.getAttribute("data-fb-role");
       if (!where) return;
-      role = ev.target.value;
-      shown = PAGE;
+      role = t.value;
       drawSummary();
       drawAnswers();
       mount.querySelector('[data-fb-role="' + where + '"]').focus({ preventScroll: true });
@@ -767,6 +934,17 @@
       var sec = ev.target && ev.target.getAttribute ? ev.target.getAttribute("data-fb-sec") : null;
       if (sec && ev.target.isConnected) folded[sec] = ev.target.open;
     }, true);
+    // Left and right arrows go through Each answer while it is showing, except in a field (where they
+    // move the caret or the choice) or on the bar of parts (where they move between parts).
+    doc.addEventListener("keydown", function (ev) {
+      if ((ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.defaultPrevented) return;
+      var showing = data && mount.isConnected && body("answers");
+      if (!showing || showing.hidden || mount.closest("[hidden]")) return;
+      var t = ev.target;
+      if (t && t.closest && t.closest("input, select, textarea, [contenteditable], .ak-parts")) return;
+      ev.preventDefault();
+      move(ev.key === "ArrowRight" ? 1 : -1);
+    });
 
     return { open: open, reset: reset };
   }

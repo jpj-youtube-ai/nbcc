@@ -156,7 +156,6 @@ describe("the screen", () => {
     const bad = "<img src=x onerror=alert(1)>";
     await open([ROBIN({ name: bad, organisation: bad, followUpNotes: bad, roles: ["other"], roleOther: bad, answers: { worked_well: bad, three_words: [bad] } })]);
     for (const key of ["contact", "quotes", "answers"]) show(key);
-    $("[data-fb-open]").click();
     expect($("#feedbackAdmin img")).toBeNull();
     expect(words()).toContain(bad);
   });
@@ -357,27 +356,8 @@ describe("Quotes", () => {
   });
 });
 
-describe("All answers", () => {
-  it("opens one response in full, in the survey's own words", async () => {
-    await open([ROBIN(), ANON()]);
-    show("answers");
-    expect($$("[data-fb-open]").map((b) => b.querySelector(".ak-item__name")!.textContent)).toEqual(["Robin Example", "Anonymous"]);
-    $("[data-fb-open]").click();
-    const t = words(part("answers"));
-    expect(t).toContain("No, tell me more");
-    expect(t).toContain("4 out of 5");
-    expect(t).toContain("An estimated delivery date when referrals close");
-    expect($("[data-fb-open]").getAttribute("aria-expanded")).toBe("true");
-  });
-
-  it("shows 25 at a time", async () => {
-    await open(Array.from({ length: 30 }, (_, i) => ANON({ id: i + 1 })));
-    show("answers");
-    expect($$("[data-fb-open]")).toHaveLength(25);
-    $("[data-fb-more]").click();
-    expect($$("[data-fb-open]")).toHaveLength(30);
-  });
-});
+// TASK-660 replaced All answers (a list of cards that opened one at a time) with Each answer, one
+// response in full with filters: its tests are in admin-feedback-each.test.ts.
 
 describe("the spreadsheet", () => {
   it("has one row a response and a column for every question asked", async () => {
